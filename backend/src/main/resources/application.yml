@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: neonsplit
+  threads:
+    virtual:
+      enabled: true
+  servlet:
+    multipart:
+      max-file-size: 16MB
+      max-request-size: 17MB
+  mvc:
+    async:
+      request-timeout: 10m
+server:
+  error:
+    include-message: never

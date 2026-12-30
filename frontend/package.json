@@ -1,0 +1,37 @@
+{
+  "name": "neonsplit-web",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc --noEmit && vite build",
+    "demo": "node scripts/package-demo.mjs"
+  },
+  "dependencies": {
+    "@monaco-editor/react": "^4.7.0",
+    "@types/three": "^0.188.0",
+    "@xyflow/react": "^13.1.0",
+    "lucide-react": "^0.561.0",
+    "monaco-editor": "^0.58.0",
+    "motion": "^15.0.3",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "react-force-graph-3d": "^1.30.0",
+    "recharts": "^3.11.3",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.18",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.1.2",
+    "fflate": "^0.8.2",
+    "tailwindcss": "^4.1.18",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0"
+  },
+  "overrides": {
+    "dompurify": "^3.5.2"
+  }
+}

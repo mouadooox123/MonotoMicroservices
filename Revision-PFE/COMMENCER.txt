@@ -1,0 +1,24 @@
+NEONSPLIT   /   Préparation à la soutenance
+
+1. Si tu as reçu le ZIP, extrais tout le dossier avant de commencer.
+2. Ouvre Ouvrir-le-cours.html dans Chrome ou Edge. Laisse le dossier videos à côté du fichier.
+3. Regarde une scène, ouvre Voir le code, puis explique-la à voix haute sans lire.
+   Pour débuter de zéro, clique sur Le projet de A à Z ou ouvre Projet-de-A-a-Z.html.
+   Les 100 points expliquent chaque idée en français et en darija, avec objectif, méthode et exemple.
+   Tu peux rechercher une notion, marquer ta relecture et imprimer les 100 points.
+   Cette nouvelle partie est textuelle. Elle complète les vidéos narrées en français.
+4. Fais le quiz et passe en mode jury. Réponds avant de révéler la correction.
+
+Le cours et les quinze MP4 fonctionnent hors ligne. Seul le bouton Démo locale demande que NeonSplit soit démarré sur cet ordinateur, au port 8086.
+Les extraits sont ceux de la boutique de démonstration et du code de NeonSplit au moment de la préparation du cours. La progression des quiz est enregistrée dans ton navigateur si le stockage local est disponible.
+
+RÉVISION EXPRESS
+
+01 à 03    Distingue une classe, un service Spring et un microservice.
+06         Montre les lignes 31 de OrderService et 18 de InventoryService.
+09 et 10   Explique pourquoi la classe DemoCatalog change le classement.
+11 et 12   Distingue une simulation, un site d’appel et une mesure du trafic.
+13         Explique la différence entre le mode local et le mode génératif d’Archi.
+14 et 15   Explique ce qui reste à faire après l’export et répète ta conclusion.
+
+Exercice final — présente le projet en trente secondes en donnant le problème, la méthode, un résultat vérifiable et une limite.

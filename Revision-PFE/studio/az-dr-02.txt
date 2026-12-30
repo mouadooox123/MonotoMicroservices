@@ -1,0 +1,50 @@
+نقارنو حدود مختلفة فنفس الكود.|Map كترابط type بservice ونحسبو.|A وB يقدرو يكونو نفس التقسيم بأسماء مختلفة.
+نقلبو على استقلال métier.|مؤشرات الكود ثم نقاش مع المسؤولين.|مجال commandes مسؤول على الإنشاء والتتبع.
+نخرجو تقسيم سهل التفسير.|نتجاوزو أسماء تقنية ونقلبو على عائلات.|OrderController وOrderService قريبين فالمعنى.
+نتفاداو service تقني مصطنع.|كنتعرفو بحذر على main المعزول.|15 type métier وlanceur باقي ظاهر.
+نبينو ملاك الداتا المحتملين.|مجموعات entities وعلاقات MANAGES.|InvoiceRepository كيمشي مع Invoice.
+نوسعو التوزيع للجيران.|نجمعو الأصوات ونحسمو التعادل بطريقة ثابتة.|Class مرتبطة بقوة بrepository كتقرب ليه.
+نقراو الحدود الغامضة.|كنعدو groupes اللي كيمتلكو ولا كيرجعو لentity.|Product وCustomerOrder باقي مشتركين فC.
+نجربو تقسيم حسب الروابط.|CWTS كيبني réseau وLeiden كيجمع.|DemoCatalog كتقرب للستوك.
+نمثلوا قوة الروابط.|الأوزان 3 و2 و1 حسب relation.|رابط وزنو 3 وآخر 1 كيتجمعو ف4.
+نخليو الاختيار قابل للنقد.|Score والتشابه والمخاطر كيبانو.|DemoCatalog ديال initialisation خاصها مراجعة.
+نقارنو بنفس périmètre.|نفس graphe مع assignment مختلف.|المشاركة كتبدل وCBO يقدر يبقى.
+نعرفو شكون محتاج المجموعة.|نحيدو doublons من sources الخارجية.|Ca ديال Inventory هو 1 فC.
+نعرفو احتياجات المجموعة.|نحيدو doublons من cibles الخارجية.|Ce ديال Inventory هو 3.
+نوصفو التوازن ديال الربط.|نحسبو لكل groupe ثم المتوسط.|I كبير ماشي تلقائياً تصميم خايب.
+نوصفو التجريد.|نقسمو الأنواع abstract على المجموع.|واحد interface من أربعة كتعطي 0,25.
+نشوفو A وI واش متوازنين.|نحسبو D إذا I معروفة.|D صفر ما كتكفيش باش نختارو service.
+نلقاو classes عندها dependencies كثيرة.|كنحسبو أنواع مختلفة لكل class.|المتوسط 1,80 قبل ومن بعد.
+نلقاو تعاون ضعيف داخل class.|Graph méthodes وعدد المجموعات المنفصلة.|بلا méthode instance ما كتدخلش فالمتوسط.
+نقيسو تركيز الروابط.|كنجمعو الأوزان ونطبقو الصيغة.|0,3278 و0,3283 الفرق صغير.
+نلقاو السبب وراء الأرقام.|كل métrique كتحتافظ بالملفات والأسطر.|C فيه cycle و7 appels و2 entities و26 cuts.
+نقارنو بنفس القاعدة.|40 modularité و35 داخلية و15 بلا cycle و10 بلا partage.|40,3 ماشي نسبة migration كملت.
+نفسرو كل contribution.|Q و45/71 و2/4 كيدخلو للصيغة.|ربح C جاي أساساً من partage أقل.
+ما نعطيوش classement وهمي.|Score يقدر يكون غائب والتعادل عندو ترتيب.|فichier معزول يقدر بلا توصية.
+نشرحو الحدود بصرياً.|نفس nodes كيتحركو حسب worker.|Rejouer C كيبين أربع groupes.
+نبينو اتجاه التواصل.|كنجمعو appels بين services ونفتحو الأدلة.|Orders نحو Inventory حجز stock.
+نجربو نتيجة قرار آخر.|Moves كتمشي لPOST /scenario.|DemoCatalog فCatalog كترجع partage ل3.
+نلقاو فين خاص حماية.|كنرجعو من service للي كينادي عليه.|Orders تقدر تتأثر بInventory.
+نخففو خطر الباسكول مرة وحدة.|كنرتبو extraction ثم bascule.|Catalogue يتوجد قبل commandes.
+نوجدو تواصل موثوق.|خاص تصميم errors وidentifiant وتجارب.|نفس R-01 ما تحجزش مرتين.
+نحافظو على الاتساق بين services.|خاص events وdoublons وترتيب ورسائل قابلة للاسترجاع.|فشل عملية يطلق حجز الستوك.
+نخليو المساعدة بلا مفتاح.|جواب local ثم enrichissement إلا متوفر.|سؤال cycle كيخدم محلياً.
+نزيدو شرح قابل للمراجعة.|نعطيو model الأرقام والتقسيم والكود.|Archi كيفسر 40,3 من بعد الحساب.
+نعطيو سياق من المشروع.|نقسمو code لمقاطع بمراجع وحدود.|سؤال stock يجيب Inventory.
+نلقاو المقاطع بمعناها.|نفس embedding model للسؤال والكود.|السؤال على الحجز يلقى reserve.
+نربطو AI بالbackend.|ArchiService كيفهرس ويقلب حسب session.|Recherche vectorielle فmode génératif.
+نتحققو من الكلام.|Citation فيها SourceRange وexcerpt.|السطر 18 فInventory فيه retour لOrders.
+نربطو الشرح بالشاشة.|نتأكدو من id ونطبقو action معروفة.|Zoom كيمركز OrderService.
+نوجدو عرض معلل.|نعاودو نستعملو propositions والنتائج والسيناريو.|نقارنو A B C ثم نديرو visite.
+نتدربو على التعليل.|سؤال وجواب ومفاهيم منتظرة وتصحيح.|Cycle خاصو شرح وخطة قطع الرابط.
+نحميو الأسرار والتوجيهات.|Extraits محدودين وcontrôles وrepli local.|Commentaire ما يقدرش يفرض score مخترع.
+نعطيو أساس ملموس للهجرة.|نوزعو الملفات ونولدو التقني.|Inventory كتاخذ classes وmain.
+نأتمتو تغيير محدد.|Recette كتطبق على lanceur المولد.|مرجع InventoryService يقدر يبقى فOrders.
+نوجدو العقود وroutes.|Annotations كتعطي مؤشرات وكنراجعو.|GET /orders/{id} خاص id وréponse واضحين.
+نلقاو أخطاء Java بمعزل.|Queue وjavac وحدود classpath.|مكتبة ناقصة تقدر تفشل التحقق.
+نبينو حدود التحقق.|Status وdiagnostic لكل service.|Compile ما كتثبتش transactions موزعة.
+نعيدو البيئة بنفس الإعداد.|Services وvolumes فCompose.|Volume كيحفظ analyses.
+نلقاو régressions وحدود prototype.|Java tests وAPI وChrome وlazy loading.|200 classes كتكمل تجربة الديمو الصغيرة.
+نخططو شنو باقي قبل production.|نقراو العلاقات والتقرير ونوزعو المهام.|reserve خاصها عقد وأخطاء وdoublons.
+نخليو الجوري يتبع الدليل.|Cycle ثم المقارنة ثم contributeur.|C نقص partage ولكن النداءات باقية 7.
+ندافعو على القرار بوضوح.|نعاودو العرض ونشرحوا compromis.|ها الربح المقاس وها شنو باقي نتحقق منو.

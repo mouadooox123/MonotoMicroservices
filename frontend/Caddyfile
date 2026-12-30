@@ -1,0 +1,16 @@
+:8080 {
+    header {
+        X-Content-Type-Options nosniff
+        Referrer-Policy no-referrer
+        X-Frame-Options DENY
+    }
+    handle /api/* {
+        reverse_proxy backend:8080 {
+            flush_interval -1
+        }
+    }
+    handle {
+        root * /srv
+        file_server
+    }
+}

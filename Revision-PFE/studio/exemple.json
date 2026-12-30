@@ -1,0 +1,229 @@
+{
+  "types": 16,
+  "methodes": 25,
+  "calls": 19,
+  "unresolved": 14,
+  "relations": 71,
+  "propositions": [
+    {
+      "id": "A",
+      "score": 37.8,
+      "groupes": [
+        [
+          "Billing",
+          "BillingService",
+          "Invoice",
+          "InvoiceRepository"
+        ],
+        [
+          "Catalog",
+          "CatalogController",
+          "DemoCatalog",
+          "Product",
+          "ProductRepository"
+        ],
+        [
+          "Inventory",
+          "InventoryService",
+          "StockItem",
+          "StockRepository"
+        ],
+        [
+          "Orders",
+          "CustomerOrder",
+          "OrderController",
+          "NewOrder",
+          "OrderRepository",
+          "OrderService"
+        ]
+      ],
+      "mesures": {
+        "ca": 2,
+        "ce": 2.25,
+        "instability": 0.5178571428571428,
+        "abstraction": 0.2791666666666667,
+        "distance": 0.20297619047619053,
+        "cbo": 1.8,
+        "lcom": 1.6666666666666667,
+        "modularity": 0.3278179560230843,
+        "cycles": 1,
+        "calls": 7,
+        "shared": 3,
+        "cuts": 26
+      },
+      "partage": [
+        "Product",
+        "StockItem",
+        "CustomerOrder"
+      ]
+    },
+    {
+      "id": "B",
+      "score": 37.8,
+      "groupes": [
+        [
+          "Données invoices",
+          "BillingService",
+          "Invoice",
+          "InvoiceRepository"
+        ],
+        [
+          "Données products",
+          "CatalogController",
+          "DemoCatalog",
+          "Product",
+          "ProductRepository"
+        ],
+        [
+          "Données stock_items",
+          "InventoryService",
+          "StockItem",
+          "StockRepository"
+        ],
+        [
+          "Données customer_orders",
+          "CustomerOrder",
+          "OrderController",
+          "NewOrder",
+          "OrderRepository",
+          "OrderService"
+        ]
+      ],
+      "mesures": {
+        "ca": 2,
+        "ce": 2.25,
+        "instability": 0.5178571428571428,
+        "abstraction": 0.2791666666666667,
+        "distance": 0.20297619047619053,
+        "cbo": 1.8,
+        "lcom": 1.6666666666666667,
+        "modularity": 0.3278179560230843,
+        "cycles": 1,
+        "calls": 7,
+        "shared": 3,
+        "cuts": 26
+      },
+      "partage": [
+        "Product",
+        "StockItem",
+        "CustomerOrder"
+      ]
+    },
+    {
+      "id": "C",
+      "score": 40.3,
+      "groupes": [
+        [
+          "Billing",
+          "BillingService",
+          "Invoice",
+          "InvoiceRepository"
+        ],
+        [
+          "Catalog",
+          "CatalogController",
+          "Product",
+          "ProductRepository"
+        ],
+        [
+          "Inventory",
+          "DemoCatalog",
+          "InventoryService",
+          "StockItem",
+          "StockRepository"
+        ],
+        [
+          "Orders",
+          "CustomerOrder",
+          "OrderController",
+          "NewOrder",
+          "OrderRepository",
+          "OrderService"
+        ]
+      ],
+      "mesures": {
+        "ca": 2,
+        "ce": 2,
+        "instability": 0.45535714285714285,
+        "abstraction": 0.2791666666666667,
+        "distance": 0.26547619047619053,
+        "cbo": 1.8,
+        "lcom": 1.6666666666666667,
+        "modularity": 0.3282562641537001,
+        "cycles": 1,
+        "calls": 7,
+        "shared": 2,
+        "cuts": 26
+      },
+      "partage": [
+        "Product",
+        "CustomerOrder"
+      ]
+    }
+  ],
+  "avant": {
+    "ca": 2,
+    "ce": 2.25,
+    "instability": 0.5178571428571428,
+    "abstraction": 0.2791666666666667,
+    "distance": 0.20297619047619053,
+    "cbo": 1.8,
+    "lcom": 1.6666666666666667,
+    "modularity": 0.3278179560230843,
+    "cycles": 1,
+    "calls": 7,
+    "shared": 3,
+    "cuts": 26
+  },
+  "units": [
+    {
+      "id": "svc-1-billing",
+      "types": 3,
+      "ca": 1,
+      "ce": 1,
+      "instability": 0.5,
+      "abstraction": 0.3333333333333333,
+      "distance": 0.16666666666666674
+    },
+    {
+      "id": "svc-2-catalog",
+      "types": 3,
+      "ca": 3,
+      "ce": 0,
+      "instability": 0,
+      "abstraction": 0.3333333333333333,
+      "distance": 0.6666666666666667
+    },
+    {
+      "id": "svc-3-inventory",
+      "types": 4,
+      "ca": 1,
+      "ce": 3,
+      "instability": 0.75,
+      "abstraction": 0.25,
+      "distance": 0
+    },
+    {
+      "id": "svc-4-orders",
+      "types": 5,
+      "ca": 3,
+      "ce": 4,
+      "instability": 0.5714285714285714,
+      "abstraction": 0.2,
+      "distance": 0.22857142857142865
+    }
+  ],
+  "stages": [
+    "Observer le monolithe",
+    "Poser la passerelle",
+    "Extraire Catalog",
+    "Basculer Catalog",
+    "Extraire Billing",
+    "Basculer Billing",
+    "Extraire Inventory",
+    "Basculer Inventory",
+    "Extraire Orders",
+    "Basculer Orders",
+    "Préparer le retrait"
+  ]
+}

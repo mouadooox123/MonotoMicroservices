@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NeonSplit de A à Z · Français et darija</title>
+<style>
+:root{color-scheme:dark;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:#080f1c;color:#edf3ff;--muted:#afc1d8;--cyan:#77ebdf;--border:#2a3b52}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top right,#17344466,transparent 50%);min-height:100vh}
+button,input,select{font:inherit;color:inherit}button,select{cursor:pointer}button,a,input,select{outline-offset:4px}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #77ebdf}
+a{color:var(--cyan)}button,a{touch-action:manipulation}
+header{border-bottom:1px solid var(--border);padding:17px 3vw;display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#0d1525}
+.brand{font-size:22px;font-weight:750;letter-spacing:-.6px}.brand span{color:var(--cyan)}
+.actions{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+button,.button,select{border:1px solid #354963;border-radius:9px;background:#142236;padding:10px 14px;text-decoration:none;font-size:14px;color:#e5f0ff}
+button:hover,.button:hover{border-color:var(--cyan);color:var(--cyan)}button:disabled{opacity:.4;cursor:default}
+.primary{background:var(--cyan);color:#08202a;font-weight:700;border-color:var(--cyan)}.primary:hover{color:#08202a;background:#baf9eb}
+.layout{max-width:1440px;margin:auto;padding:28px 3vw 60px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:34px}
+aside,main{min-width:0}.menu{display:grid;gap:6px;margin-top:16px}.menu button{width:100%;text-align:left;padding:12px;display:grid;grid-template-columns:44px 1fr;gap:8px;line-height:1.4;border-color:transparent;background:transparent}.menu button small{color:#8fb2cf;font-size:12px;font-variant-numeric:tabular-nums;padding-top:2px}
+.menu button.active{background:#153840;border-color:#3a777e;color:#bcfff2}.menu button:hover{background:#10253a}
+.progresslabel{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--muted)}progress{appearance:none;width:100%;height:5px;border:0;background:#23374e;border-radius:5px;overflow:hidden;margin-top:12px}progress::-webkit-progress-bar{background:#23374e}progress::-webkit-progress-value{background:var(--cyan)}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(28px,3vw,42px);letter-spacing:-1px;line-height:1.16;margin:10px 0 12px}h2{font-size:clamp(23px,2.5vw,32px);line-height:1.25;letter-spacing:-.5px}
+h3{font-size:15px;margin-bottom:7px;color:#93eadd}p{line-height:1.8;font-size:17px;color:#cedcee}
+.intro p{font-size:15px;color:var(--muted);max-width:83ch}.kicker{text-transform:uppercase;font-size:11px;letter-spacing:1.7px;color:#85dcd5;font-weight:700}
+.toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;margin:22px 0 16px}
+input[type=search]{width:100%;background:#0b1728;border:1px solid #344965;border-radius:10px;padding:13px;color:#eff9ff;font-size:16px}
+.list{display:grid;gap:7px;grid-template-columns:repeat(2,minmax(0,1fr));margin:16px 0}
+.list button{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-color:#283b53;background:#101e30;line-height:1.4;min-width:0}
+.list button span{font-size:12px;color:#9fb2cc;font-variant-numeric:tabular-nums;min-width:24px}.list button strong{font-size:14px;font-weight:530}.list button b{margin-left:auto;color:var(--cyan)}
+.list button.active{background:#183c43;border-color:#5baaa8;color:#c8fff5}
+.lesson{border:1px solid #3a526a;border-radius:18px;background:linear-gradient(140deg,#132237,#0c1627);overflow:hidden;margin-top:22px;scroll-margin-top:15px}
+.lessonhead{padding:24px 27px;border-bottom:1px solid #34465a;background:#102438}.lessonhead h2{margin-top:8px}
+.lessonbody{padding:24px 27px;display:grid;gap:20px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:25px}.fr{min-width:0}.dr{min-width:0;direction:rtl;text-align:right;border-left:1px solid #3b4560;padding-left:23px}.dr h3{color:#ceb8ff}.dr p{font-size:18px;line-height:1.95;color:#e1d9f5;unicode-bidi:plaintext}.dr .tag{font-size:12px;color:#d4c0ff}
+.pair+.pair{border-top:1px solid #293c54;padding-top:19px}
+.definition p{font-size:18px}
+.lessonfoot{border-top:1px solid #2b4259;padding:17px 25px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#0d1c2e}
+label.tick{display:flex;gap:10px;align-items:center;font-size:15px;color:#c9ebdf;cursor:pointer}input[type=checkbox]{accent-color:#76e9d7;width:19px;height:19px}
+.navbuttons{display:flex;gap:10px}.source{margin-top:20px;border-top:1px solid #2b3a51;padding-top:18px}summary{cursor:pointer;color:var(--cyan);font-weight:600;line-height:1.5}
+.source article{border:1px solid #293c56;border-radius:12px;overflow:hidden;margin-top:14px}.source article>p{font:13px/1.6 Consolas,monospace;padding:12px;overflow-wrap:anywhere;color:#b8d8e9}
+pre{margin:0;padding:12px 0;background:#081321;overflow:auto;font:13px/1.65 Consolas,monospace;tab-size:4}code span{display:block;min-width:100%;width:max-content;padding-right:20px;color:#d5e2f5}code b{display:inline-block;width:43px;margin-right:14px;text-align:right;color:#7e9bb9;font-weight:400}code .hot{background:#14404a;color:#c4ffef;border-left:3px solid var(--cyan)}
+.practice{margin:22px 0 8px;background:#201f38;border:1px solid #4b456a;padding:20px;border-radius:13px}.practice h3{color:#d6c4ff}.practice p{font-size:15px}.practice .dr{border:0;padding:0;margin-top:8px}
+.note{margin-top:16px;color:#a7bdd5;font-size:13px;line-height:1.65}.empty{padding:20px;border:1px dashed #647c99;border-radius:12px}.count{font-size:13px;color:#a8bdd5}
+.lang-fr .dr,.lang-dr .fr{display:none}.lang-fr .pair,.lang-dr .pair{grid-template-columns:1fr}.lang-dr .dr{border:0;padding:0}
+[hidden]{display:none!important}
+@media(max-width:900px){.layout{grid-template-columns:1fr;padding:20px}.menu{grid-template-columns:repeat(2,minmax(0,1fr));max-height:250px;overflow:auto;border-bottom:1px solid var(--border);padding-bottom:12px}.menu button{font-size:13px;padding:9px;grid-template-columns:35px 1fr}.pair{grid-template-columns:1fr;gap:15px}.dr{border:0;border-top:1px dashed #384864;padding:14px 0 0}.lessonhead,.lessonbody{padding:20px}.definition p{font-size:17px}}
+@media(max-width:500px){header{padding:15px 20px}.actions{gap:6px}button,.button,select{font-size:13px;padding:10px}.toolbar{grid-template-columns:1fr}.toolbar label{justify-self:end}.list{grid-template-columns:1fr}.menu button{padding:8px 5px}.lessonfoot{padding:15px}.lessonfoot>label{width:100%}.navbuttons{width:100%;justify-content:space-between}.lessonhead,.lessonbody{padding:18px}p{font-size:16px}.dr p{font-size:18px}}
+@media print{header,aside,.toolbar,.list,.actions,.lessonfoot,.source,.practice,.intro,.count{display:none!important}.layout{display:block;padding:0}.lesson{break-inside:avoid-page;border:1px solid #888;margin:12px 0;background:white!important}.lessonhead,.lessonbody{background:white!important;padding:12px}.lessonhead h2{font-size:19px;color:black}.pair{gap:18px}.lesson p,.lesson h3,.lesson .kicker{color:black!important;font-size:12px;line-height:1.6}.lesson h3{font-weight:700}.pair+.pair{padding-top:9px}.lessonbody{gap:9px}.dr{border-color:#aaa}body{background:white;color:black}.printonly{display:block!important}}
+</style>
+<header><div class="brand">Neon<span>Split</span> <small style="font-size:13px;font-weight:400;letter-spacing:0">· Le projet de A à Z</small></div><div class="actions"><a class="button" href="Ouvrir-le-cours.html">← Cours animé</a><button id="print">Imprimer les 100 points</button></div></header>
+<div class="layout">
+<aside><div class="progresslabel"><span>Points marqués relus · تمت مراجعتها</span><b id="total"></b></div><progress id="bar" max="100"></progress><nav class="menu" id="chapters" aria-label="Chapitres du projet"></nav><p class="note">Commence à 1 puis avance à ton rythme. Les coches indiquent ta relecture, sans évaluer ta maîtrise.<br><span lang="ar" dir="rtl">بدا من 1. علامة المراجعة ما كتضمنش أنك فهمتي، حاول تشرح بصوتك.</span></p></aside>
+<main><section class="intro"><span class="kicker">Parcours débutant · مسار للمبتدئ</span><h1>Comprendre le projet, de 1 à 100.</h1><p>Chaque point relie une définition, un objectif, une méthode et un exemple à NeonSplit. Le français prépare ton oral. La darija aide à comprendre le raisonnement.</p><p lang="ar" dir="rtl">كل نقطة فيها شنو هي، علاش درناها، كيفاش خدمناها ومثال. قرا وعاود شرح بلسانك قبل ما تدوز.</p></section>
+<div class="toolbar"><input type="search" id="search" placeholder="Rechercher · قلب على notion، fichier، métrique…" aria-label="Rechercher dans les 100 points"><label>Langue <select id="language" aria-label="Langue"><option value="both">Français + الدارجة</option><option value="fr">Français</option><option value="dr">الدارجة</option></select></label></div>
+<p class="count" id="count" role="status"></p><div class="list" id="lessons" aria-label="Points du chapitre"></div>
+<div id="reading"></div>
+<aside class="practice"><h3>À toi de l’expliquer · دورك تشرح</h3><p id="question"></p><div class="dr" lang="ar"><p>سد الشرح وجاوب بصوتك. شنو هي الفكرة؟ علاش محتاجينها؟ فين كتبان فالكود؟ واش كاين شي حدّ خاصنا نذكروه؟</p></div><p class="note">Les extraits correspondent aux fichiers présents lors de la construction de ce guide. Les exemples hypothétiques et travaux à implémenter sont indiqués dans le texte. Le guide bilingue est textuel et complète les 15 vidéos françaises.</p></aside>
+<div class="source"><details id="sources"><summary>Où regarder dans le code · فين نلقاها فالكود</summary><div id="code"></div></details></div>
+</main></div>
+<script>
+const data=__AZ__;
+__AZ_JS__
+</script></html>

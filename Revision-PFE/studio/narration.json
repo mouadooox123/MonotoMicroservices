@@ -1,0 +1,281 @@
+[
+ null,
+ [
+  [
+   11,
+   "Que se passe-t-il quand un client achète un sac en ligne ? Suivons sa commande dans la boutique qui sert d’exemple à Néon Split."
+  ],
+  [
+   11,
+   "Le navigateur envoie une requête pour créer une commande. Le contrôleur reçoit la référence du produit et la quantité demandée."
+  ],
+  [
+   11,
+   "Le contrôleur délègue le travail au service des commandes. Ce service vérifie la quantité, recherche le produit et calcule le montant."
+  ],
+  [
+   12,
+   "Un composant d’accès aux données enregistre la commande. Le service demande ensuite de réserver le stock, d’établir la facture, puis il confirme la commande."
+  ]
+ ],
+ [
+  [
+   10,
+   "Un monolithe est une application livrée en un seul bloc. Elle peut pourtant contenir plusieurs modules très bien organisés."
+  ],
+  [
+   11,
+   "Dans la boutique, le catalogue, les commandes, le stock et la facturation vivent dans le même programme. Ils communiquent par des appels Java."
+  ],
+  [
+   12,
+   "Cette organisation simplifie le démarrage. Par exemple, une transaction locale peut regrouper plusieurs écritures et les annuler ensemble si une erreur survient."
+  ],
+  [
+   12,
+   "En revanche, modifier seulement le calcul de la facture peut exiger de redéployer toute la boutique. Est-ce vraiment gênant pour l’équipe ? Voilà la première question."
+  ]
+ ],
+ [
+  [
+   11,
+   "Imaginons maintenant que l’équipe du stock doive publier des changements indépendamment. Un microservice peut lui donner cette autonomie de déploiement."
+  ],
+  [
+   11,
+   "La commande envoie une demande de réservation au stock. Les deux équipes définissent un contrat qui décrit les données attendues et les réponses possibles."
+  ],
+  [
+   12,
+   "Une difficulté nouvelle apparaît. Si le stock réserve le produit, mais que sa réponse se perd, la commande ignore si la réservation a réussi."
+  ],
+  [
+   12,
+   "On peut attribuer un identifiant unique à la demande pour éviter de réserver deux fois. Cette propriété s’appelle l’idempotence. Elle reste à implémenter."
+  ]
+ ],
+ [
+  [
+   11,
+   "Distinguons la boutique étudiée de l’outil qui l’analyse. Néon Split reçoit les sources de la boutique et en construit une représentation."
+  ],
+  [
+   11,
+   "Dans le navigateur, l’interface React envoie le fichier au serveur Java. Le serveur renvoie un identifiant pour suivre le travail en arrière-plan."
+  ],
+  [
+   11,
+   "Le serveur diffuse ensuite la progression vers le navigateur. L’analyse continue pendant que l’utilisateur voit les étapes s’afficher à l’écran."
+  ],
+  [
+   12,
+   "La base de données conserve le résultat pour la session. Un autre conteneur, isolé du réseau, intervient plus tard pour vérifier la compilation des projets exportés."
+  ]
+ ],
+ [
+  [
+   11,
+   "Importez une archive du projet pour voir les relations entre plusieurs fichiers. Avec un seul fichier Java, les classes absentes restent inconnues."
+  ],
+  [
+   12,
+   "Le serveur contrôle les chemins et la taille des fichiers décompressés. Une empreinte permet aussi de reconnaître une analyse déjà disponible dans cette session."
+  ],
+  [
+   12,
+   "Le parseur transforme le texte Java en arbre syntaxique. Il distingue, par exemple, la déclaration d’une méthode et les appels contenus dans son corps."
+  ],
+  [
+   12,
+   "Le résolveur cherche ensuite quelle méthode est réellement visée. Dans la boutique, dix-neuf appels sont résolus et quatorze restent sans cible identifiée."
+  ]
+ ],
+ [
+  [
+   11,
+   "Sur le rayon X, les nœuds représentent les éléments du projet. Une flèche dirigée indique quel élément dépend d’un autre."
+  ],
+  [
+   11,
+   "Ouvrons le service des commandes à la ligne trente et un. Il demande au service de stock de réserver le produit choisi."
+  ],
+  [
+   12,
+   "Regardons ensuite le stock à la ligne dix-huit. Il interroge les commandes pour savoir si une réservation est en attente. La dépendance revient au point de départ."
+  ],
+  [
+   13,
+   "C’est un cycle entre deux classes. Les méthodes sont différentes, donc cela ne prouve pas une récursion infinie. Le risque est de déployer deux services qui restent inséparables."
+  ]
+ ],
+ [
+  [
+   11,
+   "Première stratégie. Quelle responsabilité métier porte chaque groupe de classes ? Pour les commandes, il s’agit de créer, retrouver et confirmer une commande."
+  ],
+  [
+   12,
+   "L’outil examine les noms des packages et écarte des termes techniques comme contrôleur ou service. Si nécessaire, il cherche des familles de noms qui se répètent."
+  ],
+  [
+   11,
+   "Dans notre exemple, quatre domaines se dessinent. On retrouve la facturation, le catalogue, le stock et les commandes. Ce dernier groupe contient cinq types Java."
+  ],
+  [
+   12,
+   "Un dossier fournit un indice sur les responsabilités. Pour confirmer une véritable frontière métier, il faut demander aux spécialistes quelles règles et quelles données évoluent ensemble."
+  ]
+ ],
+ [
+  [
+   11,
+   "Deuxième stratégie. Qui a la responsabilité de modifier chaque donnée ? Partons du produit, de la facture, de la commande et de l’article en stock."
+  ],
+  [
+   11,
+   "Les annotations de persistance indiquent les entités et parfois les tables. Les interfaces d’accès aux données sont ensuite rattachées aux entités qu’elles gèrent."
+  ],
+  [
+   12,
+   "Pour les autres classes, les voisins déjà affectés votent selon le poids de leurs relations. L’outil propage ces affectations de proche en proche."
+  ],
+  [
+   12,
+   "Ici, les stratégies A et B donnent les mêmes groupes, sous des noms différents. Trois entités restent référencées depuis plusieurs groupes. Leur propriété doit encore être clarifiée."
+  ]
+ ],
+ [
+  [
+   11,
+   "La troisième stratégie, Leiden, part des liens dans le code. Elle cherche des groupes dont les membres sont particulièrement liés entre eux."
+  ],
+  [
+   11,
+   "Pour ce calcul, les liens sont regroupés sans tenir compte du sens. Un appel de méthode pèse trois fois plus qu’une simple référence de type."
+  ],
+  [
+   12,
+   "La classe qui initialise le catalogue manipule aussi le stock. Leiden la rapproche du stock. Cette décision fait passer le nombre d’entités partagées de trois à deux."
+  ],
+  [
+   12,
+   "La graine aléatoire est fixée pour rendre l’expérience reproductible. Mais une classe de démonstration influence ici la recommandation. Il faut vérifier ce résultat avec le métier."
+  ]
+ ],
+ [
+  [
+   11,
+   "Comment départager les trois propositions ? Le programme calcule un score sur cent. Le modèle de langage ne choisit aucune de ces valeurs."
+  ],
+  [
+   12,
+   "La modularité positive compte pour quarante points. La proportion de relations internes en vaut trente-cinq. Ici, quarante-cinq relations sur soixante et onze restent internes."
+  ],
+  [
+   12,
+   "L’absence de cycle rapporte quinze points. Ici le cycle subsiste. Les dix derniers points dépendent de la part des entités qui ne sont pas partagées."
+  ],
+  [
+   13,
+   "A et B obtiennent trente-sept virgule huit. C arrive en tête avec quarante virgule trois. Cet écart vient surtout d’une entité partagée en moins. Ce résultat reste une hypothèse."
+  ]
+ ],
+ [
+  [
+   11,
+   "Rejouez la séparation. Les mêmes éléments se déplacent du monolithe vers les quatre services envisagés. Les couleurs permettent de suivre chaque groupe."
+  ],
+  [
+   12,
+   "Les particules illustrent les appels qui franchissent une frontière. Sept emplacements du code sont concernés. Pour mesurer le trafic réel, il faudrait observer l’application en fonctionnement."
+  ],
+  [
+   12,
+   "Déplacez la classe d’initialisation vers le catalogue. Le serveur recalcule les métriques. Vous pouvez aussi simuler une panne du stock pour repérer les appelants exposés."
+  ],
+  [
+   13,
+   "Le curseur montre une migration progressive. On place d’abord une passerelle, puis on extrait un service et on redirige son trafic après validation. La simulation ne modifie aucun déploiement."
+  ]
+ ],
+ [
+  [
+   12,
+   "Pour lire les métriques, comparez les packages actuels aux services proposés. Prenons le stock dans la proposition C. Une classe externe en dépend, et lui-même dépend de trois types externes."
+  ],
+  [
+   12,
+   "Le couplage entrant vaut donc un, et le couplage sortant vaut trois. L’instabilité est le rapport entre le couplage sortant et la somme des deux. Ici, trois quarts."
+  ],
+  [
+   12,
+   "Sur les quatre types du stock, un seul est abstrait. L’abstraction vaut un quart. Avec trois quarts d’instabilité, la somme vaut un. La distance à la droite principale vaut donc zéro."
+  ],
+  [
+   12,
+   "Le couplage entre classes mesure le nombre de types du projet utilisés par classe. La cohésion examine les groupes de méthodes qui partagent un champ ou s’appellent entre elles."
+  ],
+  [
+   12,
+   "La modularité compare le poids des liens internes à celui attendu pour un graphe de mêmes degrés. Plus elle est élevée, plus les regroupements sont marqués selon cette mesure."
+  ],
+  [
+   13,
+   "Enfin, ouvrez les contributeurs. Deux entités restent partagées, sept sites d’appel traversent les frontières et un groupe cyclique persiste. Ces trois observations indiquent où examiner le code."
+  ]
+ ],
+ [
+  [
+   11,
+   "Demandons à l’assistant quel cycle il faut corriger. En mode local, des règles interrogent le graphe et retrouvent les lignes qui justifient la réponse."
+  ],
+  [
+   12,
+   "Quand le mode génératif est configuré, les extraits de code sont représentés par des vecteurs. Une recherche rapproche la question des passages dont le sens est voisin."
+  ],
+  [
+   12,
+   "Le modèle reçoit ces passages et les mesures calculées. Il peut expliquer le résultat. Vérifiez les références avant de reprendre sa réponse devant le jury."
+  ],
+  [
+   12,
+   "Demandez un zoom sur le service des commandes, puis rejouez la séparation. Essayez aussi le débat, la visite guidée et le mode soutenance pour vous entraîner à répondre."
+  ]
+ ],
+ [
+  [
+   12,
+   "L’export prépare un projet par service candidat, une passerelle, des contrats à compléter, un fichier de déploiement et un rapport de migration."
+  ],
+  [
+   12,
+   "Le générateur crée un point d’entrée pour chaque service. Les classes métier sont réparties entre les projets. Une référence directe à une classe déplacée peut alors empêcher la compilation."
+  ],
+  [
+   12,
+   "Le compilateur vérifie les sources dans un conteneur sans réseau, avec des dépendances préchargées. Un résultat non vérifié signifie que la vérification n’a pas pu aboutir."
+  ],
+  [
+   12,
+   "Même quand la compilation réussit, il reste à valider les échanges, les transactions, les données et la sécurité. Il faut aussi tester le système et prévoir un retour en arrière."
+  ]
+ ],
+ [
+  [
+   12,
+   "Le jury vous demande pourquoi votre outil est utile. Prenez un instant. Commencez par expliquer la difficulté de choisir des frontières sans casser les dépendances existantes."
+  ],
+  [
+   12,
+   "Montrez ensuite une preuve. Dans la boutique, la commande demande une réservation au stock, qui revient consulter la commande. Les deux lignes sont accessibles depuis le rayon X."
+  ],
+  [
+   12,
+   "Pourquoi retenir la proposition C ? Elle réduit le partage d’entités dans cet exemple. Mais la classe déplacée sert à initialiser des données. Ce résultat mérite donc une validation métier."
+  ],
+  [
+   13,
+   "Terminez en précisant la limite de votre travail. Néon Split aide à décider et prépare des projets vérifiables. La migration exige encore des contrats, des tests et une bascule progressive."
+  ]
+ ]
+]

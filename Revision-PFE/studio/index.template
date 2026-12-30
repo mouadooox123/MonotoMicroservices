@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="fr"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0a101c"><title>NeonSplit · Révision de soutenance</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#080e19;--surface:#0e1827;--border:#263549;--body:#f0f5ff;--small:#a6b7cc;--hi:#65e3d8;--violet:#c0adff;--green:#bbed92;font-family:"Segoe UI",Arial,sans-serif;color:var(--body);background:var(--bg)}
+body{margin:0;background:radial-gradient(ellipse at 80% 0%,#10304362,transparent 44%);min-height:100dvh} button,select,a{font:inherit;cursor:pointer;color:inherit;appearance:none}button,select{background:none;border:0}button:focus-visible,a:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid var(--hi);outline-offset:3px}button:disabled{opacity:.4;cursor:default}button:hover:not(:disabled){color:var(--hi)}a{color:var(--hi)}h1,h2,h3,p{margin:0}p{line-height:1.63;color:#c4d3e4;font-size:16px}
+header{display:flex;align-items:center;justify-content:space-between;padding:16px clamp(18px,3.2vw,60px);border-bottom:1px solid var(--border);background:#0a111ee8;gap:16px;flex-wrap:wrap}
+.brand,.actions,.align,.top,.guide,.quizanswers button,.pager,.tabs,.headrow{display:flex;align-items:center;gap:12px}
+.brand{font-size:23px;letter-spacing:-.8px;font-weight:720}.brand b{color:var(--hi)}.brand small{font-size:14px;font-weight:500;border-left:1px solid #344154;letter-spacing:0;padding-left:18px;margin-left:7px;color:var(--small)}
+.actions{flex-wrap:wrap;gap:9px}
+.btn,.btnlink{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:600;text-decoration:none;font-size:14px;padding:11px 16px;border-radius:10px;background:#132032;border:1px solid #304055;line-height:1.3}
+.btn.primary{background:var(--hi);color:#071d26;border-color:var(--hi)}.btn.primary:hover:not(:disabled){background:#aaf8eb;color:#071d26}
+.layout{max-width:1570px;display:grid;margin:0 auto;grid-template-columns:282px minmax(0,1fr);gap:clamp(20px,3vw,44px);padding:26px clamp(18px,3.2vw,60px) 56px}
+aside{border-right:1px solid var(--border);padding-right:20px;min-width:0}
+.status{display:flex;justify-content:space-between;align-items:center;color:var(--small);font-size:13px;font-weight:600;margin:5px 0 10px}.status strong{color:var(--hi)}
+progress{appearance:none;border:0;width:100%;height:5px;background:#233047;display:block;border-radius:6px;overflow:hidden}progress::-webkit-progress-bar{background:#233047}progress::-webkit-progress-value{background:var(--hi);border-radius:6px}progress::-moz-progress-bar{background:var(--hi)}
+nav h2,.kicker{font-size:11px;color:var(--small);letter-spacing:1.7px;text-transform:uppercase;font-weight:700}nav h2{margin:23px 0 9px 8px}
+nav button{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px;width:100%;padding:9px 7px;text-align:left;border-radius:10px;color:#c2cfe0;font-size:14px;line-height:1.24;font-weight:530;min-height:43px}
+nav button:hover{background:#121f30}
+nav button span:first-child{background:#172337;border-radius:7px;font-size:11px;font-weight:700;color:#a4b5cb;padding:6px;min-width:27px;text-align:center;font-variant-numeric:tabular-nums}
+nav button small{color:#92a7c0;align-self:center;font-size:11px;font-variant-numeric:tabular-nums}
+nav button.active{background:#14333f;color:#b2fff6}nav button.active span:first-child{color:#022720;background:var(--hi)}nav button.passed span:first-child{color:#b9f7b9;background:#214438}
+main{min-width:0}.headrow{justify-content:space-between;margin-bottom:9px;flex-wrap:wrap}.kicker{color:var(--hi)}
+h1{font-size:clamp(26px,2.45vw,38px);line-height:1.16;letter-spacing:-1px;font-weight:670;margin-bottom:21px}
+.guide{display:grid;grid-template-columns:minmax(0,1fr) minmax(214px,26%);gap:18px;align-items:stretch}
+.cinema{min-width:0;align-self:start}
+.player{border-radius:16px;border:1px solid #31465e;overflow:hidden;background:#07101c;position:relative}
+video{display:block;aspect-ratio:16/9;width:100%;height:auto;object-fit:contain}video:fullscreen{width:100%;height:100%;background:#04080f}
+.video-tools{display:flex;justify-content:space-between;gap:9px;flex-wrap:wrap;align-items:center;margin-top:10px;color:var(--small);font-size:13px}
+.video-tools a{text-decoration:none;white-space:nowrap;font-weight:600}.video-tools label{display:inline-flex;align-items:center;gap:7px}.video-tools select{background:#111f31;border:1px solid #2b3d52;color:var(--body);border-radius:7px;padding:5px 9px}
+input[type=checkbox]{accent-color:var(--hi);width:16px;height:16px;margin:0}
+.stages{border:1px solid var(--border);border-radius:16px;overflow:hidden;align-self:start;padding:17px 12px 12px;background:#0d1727}
+.stages h2{font-size:16px;font-weight:650;margin:0 6px 12px}
+.stages button{display:grid;grid-template-columns:1fr auto;width:100%;gap:9px;text-align:left;align-items:center;font-size:14px;line-height:1.35;border-top:1px solid #213049;padding:14px 8px;color:#c6d3e5}
+.stages button.active{background:#14333f;border-radius:9px;border-color:transparent;color:#a9fff1;font-weight:600}
+.stages button small{color:#97b2cc;font-size:12px;font-variant-numeric:tabular-nums}.stages .active small{color:var(--hi)}
+.tabs{gap:18px;margin-top:24px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.tabs button{color:#a6b7cd;position:relative;font-size:15px;font-weight:600;padding:12px 2px 14px;white-space:nowrap}
+.tabs button.active{color:var(--hi)}.tabs button.active:after{position:absolute;content:"";width:100%;height:3px;bottom:-1px;left:0;background:var(--hi);border-radius:5px}
+#content{padding-block:22px 10px;min-height:182px}
+#content h2{font-size:21px;margin-bottom:10px;letter-spacing:-.3px}#content h3{font-size:17px;margin:19px 0 8px}
+#content p{max-width:88ch}.practice,.answerbox{border-radius:10px;padding:16px 19px;background:#141e33;border:1px solid #293852;margin-top:18px}.practice strong{color:var(--violet);display:block;margin-bottom:6px;font-size:14px}
+details{margin-top:14px}summary{font-weight:600;font-size:15px;cursor:pointer;color:var(--hi);margin-bottom:9px}
+.pager{justify-content:space-between;border-top:1px solid var(--border);padding-top:20px;margin-top:16px;flex-wrap:wrap}
+.subtle{font-size:13px;color:var(--small)}.snip{background:#0a1220;border:1px solid var(--border);border-radius:13px;margin-top:18px;overflow:hidden}
+.snip p{font-size:13px;padding:10px 14px;overflow-wrap:anywhere;color:#c3d4eb}
+pre{margin:0;overflow:auto;padding:9px 0 12px;font:14px/1.65 Consolas,monospace}pre span{display:block;width:max-content;min-width:100%;padding:2px 18px 2px 0;color:#d3dfef}pre b{display:inline-block;min-width:50px;text-align:right;margin-right:18px;color:#829bb6;font-weight:400}pre .hot{background:#103440;color:#b9fcf2;box-shadow:inset 3px 0 var(--hi)}
+.quizanswers{display:grid;gap:10px;margin-top:20px}.quizanswers button{background:#101c2c;border:1px solid #2c415b;border-radius:13px;padding:14px 15px;text-align:left;color:#d4e0f2;font-size:16px}.quizanswers b{font-size:14px;color:#b8c9de;background:#223450;padding:6px 10px;border-radius:7px}.quizanswers .good{border-color:var(--green);background:#142e2c}.quizanswers .bad{border-color:#ff9db8;background:#331f30}
+.feedback{margin-top:14px;color:#d3efea;font-size:15px;line-height:1.6}
+.oral{background:linear-gradient(120deg,#20213c,#0d1c31);border:1px solid #48476b;border-radius:16px;padding:clamp(16px,3vw,32px)}
+.oral h2{font-size:clamp(21px,2.4vw,30px)!important;margin:12px 0 18px!important}.oral .kicker{color:#c0bdff}.time{font-variant-numeric:tabular-nums;font-size:24px;letter-spacing:1px;font-weight:550;color:var(--hi);margin-right:6px}.oral textarea{display:block;width:100%;min-height:88px;resize:vertical;background:#080e1a90;border:1px solid #344257;color:var(--body);font:inherit;padding:14px;margin:16px 0;border-radius:10px}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{text-align:left;padding:11px;border-bottom:1px solid var(--border);vertical-align:top}td:first-child{font-weight:600;color:var(--hi)}th{color:var(--small);font-size:13px}td:last-child{color:#c8d5e6}
+.scoring{background:#0e1a2a;padding:18px;border:1px solid var(--border);border-radius:14px;margin-top:16px}
+.scoring .actions{margin:10px 0}.scoring button.active{background:#1d4249;color:var(--hi);border-color:var(--hi)}.scoreline{display:grid;grid-template-columns:minmax(0,1fr) 2fr 86px;gap:12px;align-items:center;margin:13px 0;font-size:14px;color:#c3d4ed}.scoreline b{text-align:right;color:var(--hi)}
+.transcript{display:grid;gap:8px}.transcript button{padding:12px;display:grid;grid-template-columns:52px 1fr;text-align:left;line-height:1.55;color:#d4e3f6;border-radius:10px;background:#111d30}.transcript b{color:var(--hi)}
+#compact{display:none}.top{justify-content:space-between;gap:8px}.pager .btn{max-width:75%}[hidden]{display:none!important}
+#error{padding:18px;color:#ffc3b3}
+@media(max-width:1140px){.layout{grid-template-columns:244px minmax(0,1fr);gap:21px}.guide{display:block}.stages{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;padding:8px;border:0;background:transparent}.stages h2{display:none}.stages button{width:auto;max-width:100%;background:#122036;border:0;border-radius:8px;font-size:13px;padding:9px 11px}.tabs{margin-top:12px}}
+@media(max-width:860px){.layout{display:block;padding:18px}.brand small{display:none}aside{border:0;padding:0 0 20px}nav{display:none}#compact{display:block;background:#111f32;width:100%;font-size:16px;border:1px solid var(--border);padding:11px 12px;border-radius:10px;margin:0 0 10px;appearance:auto}.status{margin:0 0 5px}.tabs{gap:7px 16px}.tabs button{font-size:14px;padding-bottom:10px}.headrow{margin-bottom:8px}.stages{padding:0}.stages button{padding:10px 11px}#content{padding-top:17px}.btn,.btnlink{font-size:13px;padding:10px 13px}.scoreline{grid-template-columns:1.3fr 1fr 70px}.actions{gap:6px}td,th{padding:8px 5px;font-size:13px}h1{margin-bottom:14px}header{padding:13px 18px;gap:10px}.brand{font-size:21px}}
+@media(max-width:550px){header .actions{flex:1;justify-content:flex-end}header .btnlink{display:none}.tabs{display:grid;grid-template-columns:repeat(3,auto);gap:0 12px}.stages button{width:100%;grid-template-columns:1fr auto}#content p{font-size:15px}td:last-child,th:last-child{width:40%}.table{overflow:auto}.video-tools{font-size:12px}.video-tools label{gap:4px}.btn{min-height:42px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style></head>
+<body>
+<header>
+<div class="brand"><svg width="38" height="32" viewBox="0 0 42 34" aria-hidden="true"><path d="M2 6H12L30 28H40" fill="none" stroke="#65e3d8" stroke-width="3.6" stroke-linecap="round"/><path d="M2 28H12L30 6H40" fill="none" stroke="#ba9ef9" stroke-width="3.6" stroke-linecap="round"/></svg><div>Neon<b>Split</b></div><small>Révision de soutenance</small></div>
+<div class="actions"><a class="btn primary" href="Projet-de-A-a-Z.html">Le projet de A à Z · FR / الدارجة</a><a target="_blank" rel="noopener" class="btnlink" href="http://127.0.0.1:8086/?demo=archi">Démo locale ↗</a><button class="btn primary" id="oral">Mode jury</button></div>
+</header>
+<div class="layout">
+<aside>
+<select id="compact" aria-label="Choisir un épisode"></select>
+<div class="status"><span>Quiz réussis</span><strong id="total"></strong></div>
+<progress id="progress" max="15" value="0" aria-label="Quiz réussis"></progress>
+<nav aria-label="Épisodes" id="menu"></nav>
+</aside>
+<main>
+<div class="headrow"><span class="kicker" id="eyebrow"></span><span id="runtime" class="subtle"></span></div>
+<h1 id="title"></h1>
+<section class="guide" aria-label="Cours vidéo">
+<div class="cinema">
+<div class="player"><video id="lesson" controls playsinline preload="auto" aria-label="Épisode avec narration et sous-titres français"></video>
+<p id="error" hidden>Vidéo introuvable. Si tu as téléchargé le ZIP, extrais tout le dossier et conserve le sous-dossier videos à côté du cours. Tu peux aussi lire la transcription.</p></div>
+<div class="video-tools"><label>Vitesse <select id="speed"><option value=".75">0,75 ×</option><option value="1" selected>1 ×</option><option value="1.25">1,25 ×</option><option value="1.5">1,5 ×</option></select></label>
+<label><input type="checkbox" id="autoplay"> Enchaîner</label>
+<a download id="download">Épisode MP4 ↓</a></div></div>
+<section class="stages" id="stages" aria-label="Accès direct aux scènes"></section>
+</section>
+<div class="tabs" aria-label="Activités">
+<button data-tab="cours">Comprendre</button><button data-tab="code">Voir le code</button><button data-tab="quiz">Quiz</button><button data-tab="oral">Soutenance</button><button data-tab="script">Transcription</button><button data-tab="mots">Lexique</button>
+</div>
+<section id="content"></section>
+<div class="pager"><button class="btn" id="prev">← Précédent</button><button class="btn primary" id="next">Épisode suivant →</button></div>
+</main></div>
+<script>
+const data=__DONNEES__;
+__SCRIPT__
+</script>
+</body></html>

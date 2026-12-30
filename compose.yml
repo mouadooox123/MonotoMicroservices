@@ -1,0 +1,65 @@
+name: neonsplit
+
+services:
+  database:
+    image: mirror.gcr.io/pgvector/pgvector:0.8.2-pg17
+    environment:
+      POSTGRES_DB: neonsplit
+      POSTGRES_USER: neonsplit
+      POSTGRES_PASSWORD: ${NEONSPLIT_DB_PASSWORD:-neonsplit-local}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -U, neonsplit, -d, neonsplit]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://database:5432/neonsplit
+      SPRING_DATASOURCE_USERNAME: neonsplit
+      SPRING_DATASOURCE_PASSWORD: ${NEONSPLIT_DB_PASSWORD:-neonsplit-local}
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=65 -XX:+ExitOnOutOfMemoryError
+      ARCHI_API_KEY: ${ARCHI_API_KEY:-}
+      ARCHI_MODEL: ${ARCHI_MODEL:-gpt-4.1-mini}
+    volumes:
+      - compiler-queue:/queue
+    mem_limit: 1g
+    depends_on:
+      compiler:
+        condition: service_started
+      database:
+        condition: service_healthy
+
+  compiler:
+    build:
+      context: .
+      dockerfile: infrastructure/compiler/Dockerfile
+    network_mode: none
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    mem_limit: 480m
+    cpus: 1
+    pids_limit: 96
+    tmpfs:
+      - /tmp:size=128m,mode=1777
+    volumes:
+      - compiler-queue:/queue
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "127.0.0.1:${NEONSPLIT_PORT:-8086}:8080"
+    depends_on:
+      - backend
+
+volumes:
+  database:
+  compiler-queue:

@@ -1,0 +1,77 @@
+;FFMETADATA1
+title=NeonSplit · Comprendre et défendre le projet
+[CHAPTER]
+TIMEBASE=1/1000
+START=0
+END=45000
+title=01 · Une commande en ligne
+[CHAPTER]
+TIMEBASE=1/1000
+START=45000
+END=90000
+title=02 · Le monolithe
+[CHAPTER]
+TIMEBASE=1/1000
+START=90000
+END=136000
+title=03 · Les microservices
+[CHAPTER]
+TIMEBASE=1/1000
+START=136000
+END=181000
+title=04 · Les composants de NeonSplit
+[CHAPTER]
+TIMEBASE=1/1000
+START=181000
+END=228000
+title=05 · Du fichier au graphe
+[CHAPTER]
+TIMEBASE=1/1000
+START=228000
+END=275000
+title=06 · Le cycle commandes – stock
+[CHAPTER]
+TIMEBASE=1/1000
+START=275000
+END=321000
+title=07 · A · Domaines métier
+[CHAPTER]
+TIMEBASE=1/1000
+START=321000
+END=367000
+title=08 · B · Propriété des données
+[CHAPTER]
+TIMEBASE=1/1000
+START=367000
+END=413000
+title=09 · C · Communautés Leiden
+[CHAPTER]
+TIMEBASE=1/1000
+START=413000
+END=461000
+title=10 · Défendre un score
+[CHAPTER]
+TIMEBASE=1/1000
+START=461000
+END=509000
+title=11 · Simuler la séparation
+[CHAPTER]
+TIMEBASE=1/1000
+START=509000
+END=582000
+title=12 · Lire les métriques
+[CHAPTER]
+TIMEBASE=1/1000
+START=582000
+END=629000
+title=13 · Archi et la recherche de code
+[CHAPTER]
+TIMEBASE=1/1000
+START=629000
+END=677000
+title=14 · Exporter et vérifier
+[CHAPTER]
+TIMEBASE=1/1000
+START=677000
+END=726000
+title=15 · Répétition devant le jury
