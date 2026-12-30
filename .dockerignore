@@ -1,5 +1,14 @@
 .git
 .env
+**/.env
+**/.env.*
+!**/.env.example
+**/vendor
+**/*.sqlite*
+laravel-backend/storage
+laravel-backend/bootstrap/cache/*.php
+.local
+Revision-PFE
 **/node_modules
 **/.npm-cache
 **/dist

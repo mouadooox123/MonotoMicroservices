@@ -1,0 +1,88 @@
+name: neonsplit-laravel
+
+x-api: &api
+  image: neonsplit-laravel-api:latest
+  build:
+    context: .
+    dockerfile: laravel-backend/Dockerfile
+  env_file: laravel-backend/.env
+  environment:
+    APP_ENV: local
+    APP_DEBUG: "false"
+    APP_URL: http://127.0.0.1:8088
+    DB_CONNECTION: pgsql
+    DB_HOST: database
+    DB_PORT: 5432
+    DB_DATABASE: neonsplit_laravel
+    DB_USERNAME: neonsplit
+    DB_PASSWORD: ${NEONSPLIT_DB_PASSWORD:-neonsplit-local}
+    CACHE_STORE: database
+    QUEUE_CONNECTION: database
+    DB_QUEUE_RETRY_AFTER: 210
+    NEONSPLIT_ENGINE_JAR: /opt/neonsplit/analysis-engine.jar
+    NEONSPLIT_JAVA_BIN: java
+  volumes:
+    - uploads:/app/storage/app/private
+  mem_limit: 768m
+
+services:
+  database:
+    image: mirror.gcr.io/pgvector/pgvector:0.8.2-pg17
+    environment:
+      POSTGRES_DB: neonsplit_laravel
+      POSTGRES_USER: neonsplit
+      POSTGRES_PASSWORD: ${NEONSPLIT_DB_PASSWORD:-neonsplit-local}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD, pg_isready, -U, neonsplit, -d, neonsplit_laravel]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  migrate:
+    <<: *api
+    command: [php, artisan, migrate, --force]
+    depends_on:
+      database:
+        condition: service_healthy
+    restart: "no"
+  api:
+    <<: *api
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: [CMD, php, -r, "exit(@file_get_contents('http://127.0.0.1:8000/up') === false ? 1 : 0);"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  queue:
+    <<: *api
+    command: [php, -d, memory_limit=512M, artisan, "queue:work", --sleep=1, --tries=1, --timeout=180]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    restart: unless-stopped
+  scheduler:
+    <<: *api
+    command: [php, artisan, "schedule:work"]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    mem_limit: 128m
+  frontend:
+    image: neonsplit-frontend:latest
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    volumes:
+      - ./infrastructure/migration/Caddyfile:/etc/caddy/Caddyfile:ro
+    ports:
+      - "127.0.0.1:8088:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+
+volumes:
+  database:
+  uploads:
