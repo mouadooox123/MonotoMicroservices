@@ -26,6 +26,14 @@ export interface Metric { id: string; name: string; description: string; value: 
 export interface Unit { id: string; types: number; ca: number; ce: number; instability: number | null; abstraction: number; distance: number | null }
 export interface Snapshot { metrics: Metric[]; units: Unit[] }
 export interface Service { id: string; name: string; types: string[]; endpoints: number; entities: number }
+export interface Assessment {
+  internalRelations: number
+  externalRelations: number
+  totalRelations: number
+  cohesion: number | null
+  coupling: number | null
+  limitation: string | null
+}
 export interface Proposal {
   id: string
   title: string
@@ -34,6 +42,7 @@ export interface Proposal {
   assignment: Record<string, string>
   metrics: Snapshot
   score: number | null
+  assessment: Assessment
   advantages: string[]
   disadvantages: string[]
   risks: string[]

@@ -102,6 +102,42 @@ body { margin: 0; min-width: 320px; }
 .proposal-card .risk-list { display: block; padding: 0 0 0 18px; list-style: disc; color: var(--muted); }
 .proposal-card .risk-list li { display: list-item; padding: 3px 0; }
 .proposal-preview { margin-top: 25px; }
+.single-proposal { display:grid; grid-template-columns:minmax(0,1.05fr) minmax(0,1fr); gap:30px; }
+.proposal-principle,.proposal-boundaries { min-width:0; }
+.proposal-principle>h2 { font-size:1.3rem; font-weight:700; margin:13px 0 8px; }
+.proposal-principle>p { color:var(--muted); font-size:.85rem; line-height:1.65; }
+.proposal-candidate-label { padding:6px 10px; border:1px solid #8ab4d54d; border-radius:20px; color:#bad8ed; font-size:.72rem; }
+.proposal-assessment { margin-top:12px; }
+.proposal-assessment .proposal-score strong { font-size:3rem; letter-spacing:-.05em; line-height:1.1; }
+.assessment-parts { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding-top:16px; }
+.assessment-parts>div { min-width:0; display:flex; flex-direction:column; align-items:flex-start; gap:6px; background:#10332e45; border:1px solid #58c8a440; border-radius:11px; padding:12px; }
+.assessment-parts>div:nth-child(2) { background:#38253645; border-color:#d88cad40; }
+.assessment-parts small { color:#a7ead8; font-size:.75rem; line-height:1.4; }
+.assessment-parts strong { color:#93f1d3; font-size:1.5rem; }
+.assessment-parts>div:nth-child(2) small,.assessment-parts>div:nth-child(2) strong { color:#f6b0ce; }
+.assessment-parts span { color:#afc2d6; font-size:.72rem; line-height:1.5; }
+.assessment-parts code { color:#bcd4e5; font-size:.72rem; }
+.assessment-bar { display:flex; width:100%; height:7px; overflow:hidden; border-radius:6px; background:#182134; margin:14px 0; }
+.assessment-bar>span:first-child { background:#6ce4be; }
+.assessment-bar>span:last-child { background:#ed9bbe; }
+.assessment-counts { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:12px 0; }
+.assessment-counts>div { border:1px solid #29435b; border-radius:8px; background:#0a1727; padding:10px; }
+.assessment-counts dt { color:#a8c0d7; font-size:.72rem; }
+.assessment-counts dd { font-size:1.2rem; color:#e2f3ff; font-weight:650; margin-top:3px; }
+.assessment-formula { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding:13px; border:1px solid #379da957; background:#0e303f80; border-radius:9px; }
+.assessment-formula>span { color:#bedee9; font-size:.75rem; }
+.assessment-formula code { color:#a5fff0; font-size:.95rem; }
+.assessment-caption,.assessment-limit { font-size:.74rem; color:#b1c5d9; line-height:1.65; margin-top:10px; }
+.assessment-limit { padding:12px; background:#1b273a; border-radius:8px; }
+.proposal-boundaries { border-left:1px solid #ffffff12; padding-left:28px; }
+.proposal-boundaries>h3 { font-weight:650; margin-bottom:10px; }
+.single-proposal .service-list { max-height:260px; }
+.single-proposal .service-list summary { padding:9px 0; }
+.proposal-risk-stats { grid-template-columns:repeat(3,minmax(0,1fr)); margin-top:15px; }
+.proposal-risk-stats span { border:1px solid #e79ab426; }
+.proposal-risk-stats b { color:#f8c6dc; margin-top:4px; }
+@media(max-width:800px) { .single-proposal { grid-template-columns:minmax(0,1fr); gap:22px; }.proposal-boundaries { border-left:0; border-top:1px solid #ffffff12; padding:20px 0 0; } }
+@media(min-width:990px) { .app-shell:has(.archi-panel) .single-proposal { grid-template-columns:minmax(0,1fr); gap:22px; }.app-shell:has(.archi-panel) .proposal-boundaries { border-left:0; border-top:1px solid #ffffff12; padding:20px 0 0; } }
 .preview-title { display: flex; gap: 15px; align-items: center; justify-content: space-between; margin-bottom: 12px; }
 .preview-title h2 { font-size: 1.2rem; font-weight: 700; }
 .preview-title p { color: var(--muted); font-size: .85rem; }

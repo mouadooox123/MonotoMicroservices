@@ -121,6 +121,7 @@ final class ProjectGuide {
         if (named != null && matches.size() == 2) return relationship(matches.get(0), matches.get(1));
         if (q.contains("god class") || q.contains("classe centrale") || q.contains("concentr")) return concentrated();
         if (q.contains("recommand") || q.contains("score") || q.contains("choisir") || q.contains("conseille")
+                || q.contains("cohesion") || q.contains("couplage") && (q.contains("calcul") || q.contains("formul"))
                 || q.matches("(?s).*\\b(compar\\w*|difference\\w*|pourquoi)\\b.*\\b[abc]\\b.*")
                 || q.contains("meilleur") || q.contains("proposition") || q.contains("leiden") || q.contains("ddd")) return debate(q);
         if (q.contains("partag") && q.contains("entit")) return metric("shared");
@@ -353,44 +354,33 @@ final class ProjectGuide {
     }
 
     private String debate(String query) {
-        var requested = Pattern.compile("\\b(?:proposition|option|strategie|approche|scenario)\\s+([abc])\\b").matcher(query);
-        String id = requested.find() && !query.contains("compar") && !query.contains("trois")
-                ? requested.group(1).toUpperCase(Locale.ROOT) : query.contains("leiden") ? "C" : query.contains("ddd") ? "A" : null;
-        var blocks = new ArrayList<String>();
-        var reference = options.proposals().getFirst();
-        for (var proposal : options.proposals()) {
-            if (id != null && !id.equals(proposal.id())) continue;
-            String score = proposal.score() == null ? "score indisponible" : number(proposal.score()) + "/100";
-            var snapshot = proposal.metrics();
-            snapshot.metrics().stream().filter(m -> m.id().equals("calls") || m.id().equals("shared"))
-                    .flatMap(m -> m.contributors().stream()).limit(2).forEach(item -> cite(item.source()));
-            String difference = "";
-            if (proposal != reference && proposal.score() != null) {
-                var changed = graph.edges().stream().filter(e -> e.relation() != Relation.CONTAINS)
-                        .filter(e -> Objects.equals(reference.assignment().get(e.source()), reference.assignment().get(e.target()))
-                                != Objects.equals(proposal.assignment().get(e.source()), proposal.assignment().get(e.target())))
-                        .min(Comparator.comparingInt(e -> e.relation() == Relation.CALL ? 0 : 1));
-                if (changed.isPresent()) {
-                    var edge = changed.get();
-                    boolean same = Objects.equals(proposal.assignment().get(edge.source()), proposal.assignment().get(edge.target()));
-                    difference = "\nPar rapport à A, " + nodes.get(edge.source()).label() + " et " + nodes.get(edge.target()).label()
-                            + (same ? " se retrouvent dans le même service." : " passent dans deux services distincts.");
-                    cite(edge.evidence());
-                }
-            }
-            blocks.add(proposal.id() + " · " + proposal.title() + " · " + score
-                    + "\n" + proposal.services().size() + " services candidats, " + number(snapshot.value("calls"))
-                    + " appels interservices, " + number(snapshot.value("shared")) + " entités partagées."
-                    + "\n" + (proposal.score() == null ? "Limite : " + proposal.method() : "Pour : " + proposal.advantages().getFirst())
-                    + "\nContre : " + proposal.disadvantages().getFirst() + difference);
-        }
+        var proposal = options.proposals().getFirst();
+        var a = proposal.assessment();
+        var snapshot = proposal.metrics();
+        snapshot.metrics().stream().filter(m -> m.id().equals("calls") || m.id().equals("shared"))
+                .flatMap(m -> m.contributors().stream()).limit(2).forEach(item -> cite(item.source()));
         examples();
-        String conclusion = options.recommendedId() == null ? options.justification()
-                : "Recommandation · " + options.recommendedId() + "\n" + options.justification();
-        if (query.contains("score") || query.contains("calcul")) conclusion += "\n" + options.rubric();
-        if (options.proposals().stream().anyMatch(p -> p.id().equals(strategy) && !p.assignment().equals(scenario.assignment())))
-            conclusion += "\nCes scores concernent les partitions initiales. Les métriques de la simulation tiennent compte de vos déplacements.";
-        return String.join("\n\n", blocks) + "\n\n" + conclusion;
+        String result = proposal.title() + "\n" + proposal.services().size() + " services candidats.\n";
+        if (proposal.score() == null) {
+            result += "score indisponible : " + a.limitation();
+        } else {
+            result += "Indice structurel : " + number(proposal.score()) + "/100.\n"
+                    + "Relations internes : " + a.internalRelations() + " ; externes : " + a.externalRelations()
+                    + " ; total : " + a.totalRelations() + ".\n"
+                    + "Cohésion structurelle (%) = 100 × " + a.internalRelations() + " / " + a.totalRelations()
+                    + " = " + number(a.cohesion()) + " %.\n"
+                    + "Couplage (%) = 100 × " + a.externalRelations() + " / " + a.totalRelations()
+                    + " = " + number(a.coupling()) + " %.";
+        }
+        result += "\n\nPour : " + String.join(" ", proposal.advantages())
+                + "\nContre : " + String.join(" ", proposal.disadvantages())
+                + "\nRisques : " + String.join(" ", proposal.risks())
+                + "\n\n" + options.justification();
+        if (query.contains("score") || query.contains("calcul") || query.contains("cohesion") || query.contains("couplage"))
+            result += "\n" + options.rubric();
+        if (!proposal.assignment().equals(scenario.assignment()))
+            result += "\nCet indice concerne le découpage initial. Les métriques de la simulation tiennent compte de vos déplacements.";
+        return result;
     }
 
     private record Concept(String label, String pattern) {}

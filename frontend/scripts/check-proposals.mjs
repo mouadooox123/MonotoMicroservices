@@ -20,13 +20,25 @@ async function analyse(name, blob) {
   const graph = await (await call(root + '/graph')).json()
   const options = await (await call(root + '/proposals')).json()
   const eligible = graph.nodes.filter(n => ['CLASS','ENTITY'].includes(n.kind) && !n.bootstrap)
-  assert.equal(options.proposals.length, 3)
+  assert.equal(options.proposals.length, 1)
   for (const p of options.proposals) {
     assert.deepEqual(p.services.flatMap(s => s.types).sort(), eligible.map(n => n.id).sort())
     const cuts = graph.edges.filter(e => e.relation !== 'CONTAINS' && p.assignment[e.source] !== p.assignment[e.target])
     const read = id => p.metrics.metrics.find(m => m.id === id).value
     assert.equal(cuts.length, read('cuts'))
     assert.equal(cuts.filter(e => e.relation === 'CALL').length, read('calls'))
+    const dependencies = graph.edges.filter(e => e.relation !== 'CONTAINS' && p.assignment[e.source] && p.assignment[e.target])
+    const total = dependencies.length
+    const external = dependencies.filter(e => p.assignment[e.source] !== p.assignment[e.target]).length
+    assert.equal(p.assessment.totalRelations, total)
+    assert.equal(p.assessment.externalRelations, external)
+    assert.equal(p.assessment.internalRelations, total - external)
+    if (total && p.services.length > 1) {
+      assert.equal(p.assessment.cohesion, 100 * (total - external) / total)
+      assert.equal(p.assessment.coupling, 100 * external / total)
+      assert.equal(p.score, Math.round(1000 * (total - external) / total) / 10)
+      assert.ok(Math.abs(p.assessment.cohesion + p.assessment.coupling - 100) < 1e-9)
+    } else assert.equal(p.score, null)
     const scenario = await (await call(root + '/scenario', {
       method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({proposal:p.id,moves:{}}),
     })).json()
@@ -53,5 +65,5 @@ const large = await analyse('domains.zip', new Blob([zipSync(files)]))
 assert.equal(large.graph.nodes.filter(n=>n.kind==='CLASS').length,200)
 assert.equal(large.graph.edges.filter(e=>e.relation==='CALL').length,200)
 assert.equal(large.options.proposals[0].services.length,10)
-assert.equal(large.options.proposals[1].score,null)
-console.log('200 classes, 200 appels résolus, 10 packages et vérification des métriques des 3 propositions OK.')
+assert.equal(large.options.proposals[0].score,100)
+console.log('Proposition unique, formules vérifiées depuis les relations, 200 classes et 200 appels résolus : OK.')

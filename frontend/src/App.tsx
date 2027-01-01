@@ -8,6 +8,7 @@ import { location, responseBody } from './analysis'
 import type { AcceptedAnalysis, Progress, Report } from './analysis'
 import type { Blast, CodeGraph, CodeNode, Options, Scenario } from './architecture'
 import { asNumber, postJson, serviceColor } from './architecture'
+import ProposalAssessment from './ProposalAssessment'
 const GraphView = lazy(() => import('./GraphView'))
 const Archi = lazy(() => import('./Archi'))
 const ExportPanel = lazy(() => import('./ExportPanel'))
@@ -15,7 +16,7 @@ const Graph3D = lazy(() => import('./Graph3D'))
 const SourceViewer = lazy(() => import('./SourceViewer'))
 const MetricChart = lazy(() => import('./MetricChart'))
 
-const STEPS = ['Import', 'Rayon X', 'Propositions', 'Séparation', 'Métriques', 'Export']
+const STEPS = ['Import', 'Rayon X', 'Proposition', 'Séparation', 'Métriques', 'Export']
 const MAX_FILE_BYTES = 16 * 1024 * 1024
 const TYPE_LABELS: Record<string, string> = {
   CLASS: 'Classe', INTERFACE: 'Interface', ENUM: 'Énumération', RECORD: 'Record', ANNOTATION: 'Annotation',
@@ -380,21 +381,23 @@ export function App() {
         {report && <Results key={job?.id} report={report} cached={progress?.cacheHit ?? false} />}
         {report && graph && <button className="primary-button next-step" onClick={() => setStep(1)}>Voir le rayon X <ArrowRight size={17} /></button>}
         </> : <section className="architecture-view">
-          <div className="intro"><h1>{step === 1 ? 'Rayon X' : step === 2 ? 'Trois propositions' : step === 3 ? 'Séparation' : step === 4 ? 'Métriques' : 'Exporter le projet'}</h1>
-            <p>{step === 1 ? 'Explorez les types et leurs relations dans le code analysé.' : step === 2 ? 'Comparez les frontières proposées à partir du code.' : step === 3 ? 'Déplacez les classes entre services.' : step === 4 ? 'Comparez les valeurs calculées à partir des dépendances observées.' : 'Préparez les projets et le rapport de migration.'}</p></div>
+          <div className="intro"><h1>{step === 1 ? 'Rayon X' : step === 2 ? 'Proposition de découpage' : step === 3 ? 'Séparation' : step === 4 ? 'Métriques' : 'Exporter le projet'}</h1>
+            <p>{step === 1 ? 'Explorez les types et leurs relations dans le code analysé.' : step === 2 ? 'Un découpage expliqué par les responsabilités, la cohésion structurelle et le couplage.' : step === 3 ? 'Déplacez les classes entre services.' : step === 4 ? 'Comparez les valeurs calculées à partir des dépendances observées.' : 'Préparez les projets et le rapport de migration.'}</p></div>
           {error && <p className="error-box" role="alert">{error}</p>}
-          {step === 2 && options && <><div className="recommendation-panel"><span>RECOMMANDATION</span><p>{options.justification}</p><details><summary>Comment le score est calculé</summary><p>{options.rubric} Les valeurs reposent sur les relations détectées par l’analyse statique.</p></details></div>
-          <div className="proposal-grid">{options.proposals.map(option => <article className={'glass-card proposal-card' + (proposal === option.id ? ' proposal-selected' : '')} key={option.id}>
-            <div className="proposal-top"><span className="proposal-letter">{option.id}</span>{options.recommendedId === option.id && <span className="recommended-label">Recommandée</span>}</div>
+          {step === 2 && options && <><div className="recommendation-panel"><span>POURQUOI CE DÉCOUPAGE ?</span><p>{options.justification}</p><details><summary>Comprendre les formules et leurs limites</summary><p>{options.rubric} Les valeurs reposent sur les relations détectées par l’analyse statique.</p></details></div>
+          <div className="proposal-grid">{options.proposals.map(option => <article className={'glass-card proposal-card single-proposal' + (proposal === option.id ? ' proposal-selected' : '')} key={option.id}>
+            <div className="proposal-principle">
+            <div className="proposal-top"><span className="proposal-letter"><Boxes size={20}/></span><span className="proposal-candidate-label">Hypothèse à valider</span></div>
             <h2>{option.title}</h2><p>{option.method}</p>
-            <div className="proposal-score"><strong>{option.score === null ? '—' : asNumber(option.score)}</strong><span>{option.score === null ? 'Score indisponible' : '/ 100 · score indicatif'}</span></div>
+            <ProposalAssessment proposal={option}/>
+            </div><div className="proposal-boundaries">
             <h3>Services proposés <small>{option.services.length}</small></h3>
             <ul className="service-list">{option.services.map(service => <li key={service.id}><details>
               <summary><i style={{background:serviceColor(service.id)}} /><span>{service.name}</span><small>{service.types.length} {service.types.length === 1 ? 'type' : 'types'}</small></summary>
               <p>{service.endpoints} routes HTTP · {service.entities} entités JPA
                 {service.types.map(id => <code title={nodeMap.get(id)?.detail} key={id}>{nodeMap.get(id)?.label}</code>)}</p>
             </details></li>)}</ul>
-            <div className="proposal-stats">{['modularity', 'calls', 'cycles', 'shared'].map(id => { const metric = option.metrics.metrics.find(item => item.id === id); return metric && <span key={id}><small>{metric.name}</small><b>{asNumber(metric.value)}</b></span> })}</div>
+            <div className="proposal-stats proposal-risk-stats">{['calls', 'cycles', 'shared'].map(id => { const metric = option.metrics.metrics.find(item => item.id === id); return metric && <span key={id}><small>{metric.name}</small><b>{asNumber(metric.value)}</b></span> })}</div>
             <details><summary>Appels et entités à vérifier</summary>
               <div className="evidence-links">{option.metrics.metrics.filter(m => ['calls','shared'].includes(m.id)).flatMap(m => m.contributors.map((item, index) =>
                 <button key={m.id + index} onClick={() => { const node = nodeMap.get(item.nodeId); if (!node) return
@@ -407,14 +410,15 @@ export function App() {
               </div>
             </details>
             <details><summary>Avantages, limites et risques</summary><h3>Atouts</h3><p>{option.advantages.join(' ')}</p><h3>Points à vérifier</h3><ul className="risk-list">{[...option.disadvantages, ...option.risks].map((risk, index) => <li key={index}>{risk}</li>)}</ul></details>
-            <button className={proposal === option.id ? 'primary-button' : 'secondary-button'} onClick={() => chooseProposal(option.id)}>{proposal === option.id ? 'Voir la sélection' : 'Visualiser cette proposition'} <ArrowRight size={15}/></button>
+            <button className="primary-button" onClick={() => chooseProposal(option.id)}>Visualiser le découpage <ArrowRight size={15}/></button>
+            </div>
           </article>)}</div>
-          {graph && scenario && <div className="proposal-preview" ref={preview}><div className="preview-title"><div><h2>Proposition {proposal} · {options.proposals.find(p => p.id === proposal)?.title}</h2><p>Suivez les mêmes types du monolithe vers leurs services candidats.</p></div></div>
-          <Suspense fallback={<p>Chargement du graphe…</p>}><GraphView graph={graph} scenario={scenario} split replay={replay} focus={selected?.id ?? null} focusTick={focusTick} failed={[]} onSelect={setSelected} onMove={moveType} /></Suspense></div>}
+          {graph && scenario && <div className="proposal-preview" ref={preview}><div className="preview-title"><div><h2>Architecture proposée · {options.proposals.find(p => p.id === proposal)?.title}</h2><p>Suivez les mêmes types du monolithe vers leurs services candidats.</p></div></div>
+          <Suspense fallback={<p>Chargement du graphe…</p>}><GraphView analysisId={job?.id} graph={graph} scenario={scenario} split replay={replay} focus={selected?.id ?? null} focusTick={focusTick} failed={[]} onSelect={setSelected} onMove={moveType} /></Suspense></div>}
           </>}
           {(step === 1 || step === 3) && graph && <><div className="view-switch"><button className={!view3d ? 'active' : ''} onClick={() => setView3d(false)}>Vue 2D</button><button className={view3d ? 'active' : ''} onClick={() => setView3d(true)}>Vue 3D</button></div>
             <Suspense fallback={<p>Chargement du graphe…</p>}>{view3d ? <Graph3D graph={graph} scenario={scenario} split={step === 3} onSelect={setSelected} /> : <GraphView graph={graph} scenario={scenario} split={step === 3}
-            replay={replay} focus={selected?.id ?? null} focusTick={focusTick} failed={failedServices} onSelect={setSelected}
+            analysisId={job?.id} replay={replay} focus={selected?.id ?? null} focusTick={focusTick} failed={failedServices} onSelect={setSelected}
             extracted={step === 3 && migrationStage !== null ? scenario?.stages[migrationStage]?.extracted : undefined}
             onMove={moveType} />}</Suspense>
             {selected && <div className="glass-card selected-node"><strong>{selected.detail}</strong>{selected.source && <><code>{location(selected.source)}</code><button className="secondary-button" onClick={() => setShowSource(value => !value)}>{showSource ? 'Masquer le code' : 'Voir le code'}</button></>}

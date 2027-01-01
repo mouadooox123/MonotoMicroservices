@@ -20,7 +20,7 @@ class ArchitectureController extends Controller
     {
         $workspace = $this->workspace($request, $id);
         $validated = $request->validate([
-            'proposal' => ['nullable', 'in:A,B,C'], 'moves' => ['nullable', 'array', 'max:500'],
+            'proposal' => ['nullable', 'in:A'], 'moves' => ['nullable', 'array', 'max:500'],
             'moves.*' => ['string', 'max:200'], 'failed' => ['nullable', 'string', 'max:200'],
             'message' => [$operation === 'chat' ? 'required' : 'nullable', 'string', 'max:2000'],
             'mode' => ['nullable', 'in:CHAT,DEFENSE,DEBATE'], 'selectedNode' => ['nullable', 'string', 'max:1500'],

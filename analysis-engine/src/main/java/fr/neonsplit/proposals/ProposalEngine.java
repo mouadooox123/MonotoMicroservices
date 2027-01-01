@@ -4,14 +4,8 @@ import fr.neonsplit.graph.CodeGraph;
 import fr.neonsplit.metrics.MetricEngine;
 import fr.neonsplit.metrics.MetricEngine.Comparison;
 import fr.neonsplit.metrics.MetricEngine.Snapshot;
-import nl.cwts.networkanalysis.Clustering;
-import nl.cwts.networkanalysis.LeidenAlgorithm;
-import nl.cwts.networkanalysis.Network;
-import nl.cwts.util.LargeDoubleArray;
-import nl.cwts.util.LargeIntArray;
 
 import java.text.Normalizer;
-import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -21,7 +15,6 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Random;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -32,9 +25,11 @@ import static fr.neonsplit.graph.CodeGraph.*;
 
 public class ProposalEngine {
     public record Service(String id, String name, List<String> types, int endpoints, int entities) {}
+    public record Assessment(int internalRelations, int externalRelations, int totalRelations,
+                             Double cohesion, Double coupling, String limitation) {}
     public record Proposal(String id, String title, String method, List<Service> services, Map<String, String> assignment,
-                           Snapshot metrics, Double score, List<String> advantages, List<String> disadvantages,
-                           List<String> risks) {}
+                           Snapshot metrics, Double score, Assessment assessment, List<String> advantages,
+                           List<String> disadvantages, List<String> risks) {}
     public record Options(List<Proposal> proposals, String recommendedId, String justification, String rubric) {}
     public record Stage(String title, String task, List<String> extracted, List<String> switched, String retiring) {}
     public record Scenario(List<Service> services, Map<String, String> assignment, Comparison metrics, List<Stage> stages) {}
@@ -43,7 +38,13 @@ public class ProposalEngine {
     private static final Set<String> TECHNICAL = Set.of("api", "application", "config", "configuration", "controller",
             "controllers", "domain", "dto", "entity", "entities", "infra", "infrastructure", "model", "persistence",
             "repository", "repositories", "rest", "service", "services", "web", "adapter", "adapters", "impl", "common", "util");
-    private static final String RUBRIC = "40 % modularité positive, 35 % relations conservées, 15 % absence de cycles entre services et 10 % entités sans partage. Le score est indicatif.";
+    private static final String RUBRIC = "Cohésion structurelle = relations internes / relations totales. "
+            + "Couplage = relations externes / relations totales. Indice = 100 × cohésion = 100 × (1 − couplage). "
+            + "Ces deux parts se complètent. Chaque relation détectée compte une fois, sans pondération selon son type. "
+            + "Des références à des lignes différentes restent distinctes. Les liens de contenance sont exclus. "
+            + "La cohésion mesurée est un proxy structurel, pas une mesure du sens métier. "
+            + "Les cycles et les entités partagées sont présentés séparément. "
+            + "Fusionner des services peut augmenter l’indice ; les frontières restent à valider avec le métier.";
     private final MetricEngine metrics;
 
     public ProposalEngine(MetricEngine metrics) {
@@ -52,75 +53,24 @@ public class ProposalEngine {
 
     public Options options(CodeGraph original) {
         CodeGraph graph = original.businessGraph();
-        var baseline = domains(graph);
-        boolean hasEntities = graph.nodes().stream().anyMatch(node -> node.kind() == Kind.ENTITY);
-        List<Proposal> proposals = List.of(
-                create(graph, "A", "Domaines métier", "Les packages métier guident le découpage. À défaut, les familles de noms récurrentes servent d’indices.", baseline),
-                create(graph, "B", "Propriété des données", hasEntities
-                        ? "Entités, tables déclarées, repositories et proximité des types."
-                        : "Aucune entité JPA détectée : les sources ne permettent pas de déduire la propriété des données.", dataOwnership(graph, baseline)),
-                create(graph, "C", "Communautés Leiden", "Leiden regroupe les types fortement liés. Les noms résument les packages ou entités du groupe.", leiden(graph, baseline))
-        );
-        var best = proposals.stream().filter(proposal -> proposal.score() != null)
-                .max(Comparator.comparingDouble(Proposal::score).thenComparing(Proposal::id, Comparator.reverseOrder()));
-        String justification = best.map(proposal -> explain(graph, proposal, proposals))
-                .orElse("Les sources ne documentent pas assez de relations et de frontières distinctes pour recommander un découpage.");
-        if (graph != original) justification += " Les lanceurs Spring Boot sans logique métier restent visibles dans le rayon X et sont remplacés à l’export.";
-        return new Options(proposals, best.map(Proposal::id).orElse(null), justification, RUBRIC);
+        Proposal proposal = create(graph, domains(graph));
+        String justification = explain(proposal);
+        if (graph != original) justification += " Les lanceurs Spring Boot sans logique métier restent visibles dans le rayon X et sont exclus du découpage métier.";
+        return new Options(List.of(proposal), proposal.score() == null ? null : proposal.id(), justification, RUBRIC);
     }
 
-    private String explain(CodeGraph graph, Proposal best, List<Proposal> proposals) {
-        StringBuilder result = new StringBuilder("La proposition " + best.id() + " obtient "
-                + String.format(Locale.FRANCE, "%.1f", best.score()) + "/100 pour " + best.services().size() + " services candidats. ");
-        List<Proposal> ranked = proposals.stream().filter(p -> p.score() != null).toList();
-        if (ranked.size() == 1) result.append("C’est la seule partition évaluable. ");
-        if (ranked.stream().filter(p -> best.score().equals(p.score())).count() > 1)
-            result.append("Les meilleurs scores sont à égalité. L’ordre A, B, C départage les candidats. ");
-        Map<List<List<String>>, List<String>> identical = new LinkedHashMap<>();
-        for (var p : ranked) {
-            var partition = p.services().stream().map(Service::types).sorted(Comparator.comparing(List::getFirst)).toList();
-            identical.computeIfAbsent(partition, ignored -> new ArrayList<>()).add(p.id());
-        }
-        identical.values().stream().filter(ids -> ids.size() > 1).forEach(ids ->
-                result.append(String.join(" et ", ids)).append(" regroupent exactement les mêmes types. "));
-        var next = ranked.stream().filter(p -> !p.id().equals(best.id()) && !samePartition(p, best))
-                .max(Comparator.comparingDouble(Proposal::score));
-        next.ifPresent(other -> {
-            var differences = new ArrayList<String>();
-            for (String id : List.of("shared", "calls", "cycles", "cuts", "modularity")) {
-                var metric = best.metrics().metrics().stream().filter(m -> m.id().equals(id)).findFirst().orElseThrow();
-                double a = metric.value(), b = other.metrics().value(id);
-                if (Math.abs(a - b) < 0.0005) continue;
-                String format = id.equals("modularity") ? "%.3f contre %.3f" : "%.0f contre %.0f";
-                differences.add(metric.name().toLowerCase(Locale.FRANCE) + " (" + String.format(Locale.FRANCE, format, a, b) + ")");
-            }
-            if (!differences.isEmpty()) result.append("Comparaison avec ").append(other.id()).append(" · ")
-                    .append(String.join(", ", differences)).append(". ");
-            var byId = graph.nodes().stream().collect(Collectors.toMap(Node::id, Function.identity()));
-            var previouslyShared = sharedTypes(other);
-            previouslyShared.removeAll(sharedTypes(best));
-            graph.edges().stream().filter(e -> e.relation() != Relation.CONTAINS && previouslyShared.contains(e.target()))
-                    .filter(e -> !other.assignment().get(e.source()).equals(other.assignment().get(e.target())))
-                    .findFirst().ifPresent(e -> result.append(byId.get(e.source()).label()).append(" et ")
-                            .append(byId.get(e.target()).label()).append(" sont réunis dans le même service. "));
-            if (best.metrics().value("calls").equals(other.metrics().value("calls")) && best.metrics().value("calls") > 0)
-                result.append("Les deux scénarios conservent ").append(best.metrics().value("calls").intValue())
-                        .append(" site(s) d’appel entre services. ");
-        });
-        if (best.metrics().value("cycles") > 0) result.append("Un couplage cyclique subsiste. Traitez-le avant de séparer les déploiements.");
-        else if (best.metrics().value("shared") > 0) result.append("Attribuez un propriétaire unique aux entités partagées avant la bascule.");
-        else result.append("Confirmez ces frontières avec les responsables métier et vérifiez les transactions.");
-        return result.toString();
-    }
-
-    private Set<String> sharedTypes(Proposal proposal) {
-        return proposal.metrics().metrics().stream().filter(m -> m.id().equals("shared"))
-                .flatMap(m -> m.contributors().stream()).map(MetricEngine.Evidence::nodeId).collect(Collectors.toSet());
-    }
-
-    private boolean samePartition(Proposal a, Proposal b) {
-        return a.services().size() == b.services().size() && a.services().stream().map(Service::types).collect(Collectors.toSet())
-                .equals(b.services().stream().map(Service::types).collect(Collectors.toSet()));
+    private String explain(Proposal proposal) {
+        var assessment = proposal.assessment();
+        String result = "Une proposition fondée sur l’organisation du code : " + proposal.services().size() + " service(s) candidat(s). ";
+        if (proposal.score() == null) return result + assessment.limitation();
+        result += assessment.internalRelations() + " relations internes sur " + assessment.totalRelations()
+                + " relations analysées : indice de " + String.format(Locale.FRANCE, "%.1f", proposal.score())
+                + "/100. " + assessment.externalRelations() + " relations traversent une frontière. ";
+        if (proposal.metrics().value("cycles") > 0)
+            result += "Un couplage cyclique subsiste : examinez les appels dans les deux sens avant de séparer les déploiements. ";
+        if (proposal.metrics().value("shared") > 0)
+            result += proposal.metrics().value("shared").intValue() + " entité(s) sont référencées depuis plusieurs services candidats. ";
+        return result + "Cet indice décrit le regroupement des liens, sans garantir la qualité métier ni une migration terminée.";
     }
 
     public Scenario scenario(CodeGraph graph, String strategy, Map<String, String> moves) {
@@ -182,7 +132,7 @@ public class ProposalEngine {
         return new Blast(failed, waves, seen.stream().filter(service -> !service.equals(failed)).toList());
     }
 
-    private Proposal create(CodeGraph graph, String id, String title, String method, Map<String, String> labels) {
+    private Proposal create(CodeGraph graph, Map<String, String> labels) {
         Map<String, String> assignment = new TreeMap<>();
         Map<String, String> keys = new LinkedHashMap<>();
         Map<String, String> names = new LinkedHashMap<>();
@@ -195,37 +145,33 @@ public class ProposalEngine {
         }
         Snapshot snapshot = metrics.measure(graph, assignment, true);
         List<Service> services = services(graph, assignment, names);
-        boolean missingData = id.equals("B") && graph.nodes().stream().noneMatch(node -> node.kind() == Kind.ENTITY);
-        var score = missingData ? null : score(graph, snapshot, services.size());
-        List<String> advantages = List.of(switch (id) {
-            case "A" -> "Suit les noms et regroupements métier présents dans l’arborescence.";
-            case "B" -> missingData ? "Aucune entité JPA détectée dans les sources analysées."
-                    : "Rend visibles les propriétaires de données et les accès croisés.";
-            default -> "Exploite la proximité mesurée des dépendances dans le code.";
-        }, snapshot.value("cycles").intValue() == 0 ? "Aucun cycle entre unités dans le graphe observé."
-                : "Les cycles entre unités sont localisés dans le tableau de métriques.");
-        List<String> disadvantages = List.of(switch (id) {
-            case "A" -> "Des dossiers techniques ou des noms génériques peuvent masquer les frontières métier.";
-            case "B" -> missingData ? "Fournir les entités et repositories pour construire une proposition fondée sur les données."
-                    : "Le modèle JPA peut regrouper des responsabilités qui devraient évoluer séparément.";
-            default -> "Une communauté structurelle ne correspond pas forcément à une responsabilité métier.";
-        });
+        Assessment assessment = assess(graph, snapshot, services.size());
+        Double score = assessment.cohesion() == null ? null : Math.round(assessment.cohesion() * 10) / 10.0;
+        List<String> advantages = List.of(
+                "Suit les packages métier présents dans l’arborescence ou, à défaut, les familles de noms récurrentes.",
+                "Conserve les types déclarés dans un même fichier au sein du même service candidat.");
+        List<String> disadvantages = List.of(
+                "Les noms de packages sont des indices ; les responsabilités métier doivent être confirmées.",
+                "L’indice mesure la part de liens internes. Il peut augmenter en fusionnant des services et ne suffit pas à valider un découpage.");
         List<String> risks = List.of(
-                snapshot.value("shared").intValue() + " entité(s) référencée(s) dans plusieurs unités.",
-                snapshot.value("calls").intValue() + " site(s) d’appel à examiner pour les adapter à une frontière réseau.",
-                "Valider les transactions, les accès dynamiques et les contrats au moment de l’extraction.");
-        return new Proposal(id, title, method, services, assignment, snapshot, score, advantages, disadvantages, risks);
+                snapshot.value("cycles").intValue() + " groupe(s) de services avec des dépendances cycliques.",
+                snapshot.value("shared").intValue() + " entité(s) référencée(s) dans plusieurs services candidats.",
+                snapshot.value("calls").intValue() + " site(s) d’appel à examiner avant de créer une frontière réseau.",
+                "Valider les transactions, les accès dynamiques et les contrats avant toute extraction.");
+        return new Proposal("A", "Découpage par domaines métier",
+                "Les packages métier guident cette proposition. Si le projet est organisé par couches techniques, les familles de noms récurrentes servent d’indices.",
+                services, assignment, snapshot, score, assessment, advantages, disadvantages, risks);
     }
 
-    private Double score(CodeGraph graph, Snapshot snapshot, int units) {
+    private Assessment assess(CodeGraph graph, Snapshot snapshot, int units) {
         int total = metrics.dependencies(graph).size();
-        if (units < 2 || total == 0 || snapshot.value("modularity") == null) return null;
-        long entities = graph.nodes().stream().filter(node -> node.kind() == Kind.ENTITY).count();
-        double quality = Math.max(0, snapshot.value("modularity"));
-        double internal = 1 - snapshot.value("cuts") / total;
-        double cycles = snapshot.value("cycles") == 0 ? 1 : 0;
-        double ownership = entities == 0 ? 1 : 1 - snapshot.value("shared") / entities;
-        return Math.round(1000 * (0.40 * quality + 0.35 * internal + 0.15 * cycles + 0.10 * ownership)) / 10.0;
+        int external = snapshot.value("cuts").intValue();
+        int internal = total - external;
+        String limitation = units < 2 ? "Moins de deux unités sont identifiables : un indice de découpage n’est pas pertinent."
+                : total == 0 ? "Aucune relation n’a été identifiée : la cohésion structurelle et le couplage ne sont pas évaluables." : null;
+        return new Assessment(internal, external, total,
+                limitation == null ? 100.0 * internal / total : null,
+                limitation == null ? 100.0 * external / total : null, limitation);
     }
 
     private List<Service> services(CodeGraph graph, Map<String, String> assignment, Map<String, String> names) {
@@ -289,93 +235,6 @@ public class ProposalEngine {
     private String stem(Node node) {
         String stem = node.label().replaceFirst("(?:RestController|Controller|Repository|Service|Entity|Dto|DTO|Mapper|Facade|Resource|Dao|DAO)(?:Impl)?$", "");
         return human(stem.isEmpty() ? node.label() : stem);
-    }
-
-    private Map<String, String> dataOwnership(CodeGraph graph, Map<String, String> fallback) {
-        Map<String, String> labels = new TreeMap<>();
-        Map<String, String> tables = new TreeMap<>();
-        for (Node node : classes(graph)) if (node.kind() == Kind.ENTITY) {
-            labels.put(node.id(), node.table() == null ? "Données " + node.label()
-                    : tables.computeIfAbsent(node.table(), ignored -> "Données " + node.table()));
-        }
-        if (labels.isEmpty()) return fallback;
-        List<Edge> links = metrics.dependencies(graph);
-        for (var edge : links) {
-            if (edge.relation() == Relation.MANAGES && labels.containsKey(edge.target())) {
-                labels.putIfAbsent(edge.source(), labels.get(edge.target()));
-            }
-        }
-        Map<String, Map<String, Double>> neighbors = new TreeMap<>();
-        for (var link : metrics.weighted(graph)) {
-            neighbors.computeIfAbsent(link.source(), ignored -> new TreeMap<>()).put(link.target(), link.weight());
-            neighbors.computeIfAbsent(link.target(), ignored -> new TreeMap<>()).put(link.source(), link.weight());
-        }
-        while (true) {
-            Map<String, String> additions = new TreeMap<>();
-            for (String id : fallback.keySet()) if (!labels.containsKey(id)) {
-                Map<String, Double> votes = new TreeMap<>();
-                neighbors.getOrDefault(id, Map.of()).forEach((neighbor, weight) -> {
-                    if (labels.containsKey(neighbor)) votes.merge(labels.get(neighbor), weight, Double::sum);
-                });
-                votes.entrySet().stream().max(Map.Entry.<String, Double>comparingByValue()
-                        .thenComparing(Map.Entry::getKey, Comparator.reverseOrder()))
-                        .ifPresent(vote -> additions.put(id, vote.getKey()));
-            }
-            if (additions.isEmpty()) break;
-            labels.putAll(additions);
-        }
-        fallback.forEach(labels::putIfAbsent);
-        return labels;
-    }
-
-    private Map<String, String> leiden(CodeGraph graph, Map<String, String> fallback) {
-        var weights = metrics.weighted(graph);
-        if (weights.isEmpty()) return fallback;
-        List<Node> types = classes(graph);
-        Map<String, Integer> indices = new HashMap<>();
-        List<Map<Integer, Double>> adjacent = new ArrayList<>();
-        for (int index = 0; index < types.size(); index++) {
-            indices.put(types.get(index).id(), index);
-            adjacent.add(new TreeMap<>());
-        }
-        for (var link : weights) {
-            int a = indices.get(link.source());
-            int b = indices.get(link.target());
-            adjacent.get(a).put(b, link.weight());
-            adjacent.get(b).put(a, link.weight());
-        }
-        long[] offsets = new long[types.size() + 1];
-        LargeIntArray neighbors = new LargeIntArray(2L * weights.size());
-        LargeDoubleArray links = new LargeDoubleArray(2L * weights.size());
-        long position = 0;
-        for (int index = 0; index < adjacent.size(); index++) {
-            offsets[index] = position;
-            for (var edge : adjacent.get(index).entrySet()) {
-                neighbors.set(position, edge.getKey());
-                links.set(position++, edge.getValue());
-            }
-        }
-        offsets[types.size()] = position;
-        Network network = new Network(types.size(), true, offsets, neighbors, links, true);
-        Clustering clustering = new Clustering(types.size());
-        var algorithm = new LeidenAlgorithm(1 / (2 * network.getTotalEdgeWeight()), 12, 0.01, new Random(42));
-        algorithm.improveClustering(network, clustering);
-        Map<Integer, List<Node>> communities = new LinkedHashMap<>();
-        for (int i = 0; i < types.size(); i++)
-            communities.computeIfAbsent(clustering.getCluster(i), ignored -> new ArrayList<>()).add(types.get(i));
-        Map<String, String> labels = new TreeMap<>();
-        Set<String> used = new HashSet<>();
-        for (var members : communities.values()) {
-            Map<String, Long> domains = members.stream().map(n -> fallback.get(n.id())).filter(s -> !s.equals("Socle"))
-                    .collect(Collectors.groupingBy(Function.identity(), TreeMap::new, Collectors.counting()));
-            String base = domains.entrySet().stream().filter(entry -> entry.getValue() * 2 > members.size())
-                    .map(Map.Entry::getKey).findFirst().orElseGet(() -> members.stream().filter(n -> n.kind() == Kind.ENTITY)
-                            .map(Node::label).findFirst().orElseGet(() -> stem(members.getFirst())));
-            String name = base;
-            for (int suffix = 2; !used.add(name); suffix++) name = base + " · " + suffix;
-            for (Node member : members) labels.put(member.id(), name);
-        }
-        return labels;
     }
 
     private List<Stage> stages(CodeGraph graph, List<Service> services, Map<String, String> assignment) {

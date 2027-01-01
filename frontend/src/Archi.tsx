@@ -59,9 +59,9 @@ export default function Archi({ initialOpen, analysisId, graph, scenario, propos
   const example = types.find(n => n.cyclic) ?? types[0]
   const zoomTarget = activeNode ?? example
   const prompts = mode === 'CHAT'
-    ? ['Résume ce projet pour mon jury', 'Quels cycles faut-il corriger ?', 'Quelle proposition recommandes-tu ?',
+    ? ['Résume ce projet pour mon jury', 'Quels cycles faut-il corriger ?', 'Explique la proposition',
       ...(zoomTarget ? ['Zoome sur ' + zoomTarget.label] : [])]
-    : ['Compare les trois propositions', 'Défends la proposition A', 'Défends la proposition B', 'Défends la proposition C']
+    : ['Explique la proposition', 'Défends ce découpage', 'Quels risques restent à traiter ?', 'Comment le score est-il calculé ?']
   const context = proposal + JSON.stringify(moves)
   useEffect(() => {
     const controller = new AbortController()
@@ -143,8 +143,8 @@ export default function Archi({ initialOpen, analysisId, graph, scenario, propos
     {title:'Repérer le couplage', step:1, node: graph.cycles[0]?.[0] ?? example?.id,
       line: loop ? 'Regardons le groupe cyclique qui inclut ' + loop + '. Une dépendance revient vers son point de départ. Avant de séparer ces responsabilités, il faut identifier la décision métier qui provoque ce retour.'
         : 'Aucun cycle entre types n’est visible ici. La résolution statique ne couvre pas toutes les bibliothèques ni les appels dynamiques. Pour confirmer les dépendances, il faut aussi examiner les traces en exécution.'},
-    {title:'Comparer les frontières', step:2, line:'Trois lectures sont proposées. Les domaines suivent les packages métier. La propriété des données repose sur les entités détectées. Leiden regroupe les classes proches dans le graphe. Le score reste un indicateur à confronter aux besoins métier.'},
-    {title:'Séparer les services', step:3, line:'La proposition ' + proposal + ' contient ' + (scenario?.services.length ?? 0) + ' services candidats. '
+    {title:'Comprendre les frontières', step:2, line:'Une proposition suit les packages métier ou les familles de noms récurrentes. La cohésion structurelle représente les relations internes. Le couplage représente les relations qui traversent les frontières. Ces deux parts se complètent. Leur calcul décrit les liens observés, et les responsabilités métier restent à valider.'},
+    {title:'Séparer les services', step:3, line:'Le découpage contient ' + (scenario?.services.length ?? 0) + ' services candidats. '
       + (scenario?.services.slice(0, 4).map(s => s.name).join(', ') ?? '') + '. Chaque couleur correspond à un service. Les déplacements illustrent une hypothèse de découpage à valider avec les responsables du projet.'},
     {title:'Vérifier avant de migrer', step:4, line:'Le scénario présente ' + asNumber(calls ?? null) + ' sites d’appel entre services. On compte des emplacements dans le code, pas le trafic réel. Il faut encore vérifier les contrats, la cohérence des données, les transactions et les tests avant tout déploiement.'},
   ]
@@ -210,7 +210,7 @@ export default function Archi({ initialOpen, analysisId, graph, scenario, propos
           <h2>{mode === 'CHAT' ? 'Explorons votre projet' : mode === 'DEFENSE' ? 'Face au jury' : 'Défendre un découpage'}</h2>
           <p>{mode === 'CHAT' ? 'Interrogez le graphe, puis ouvrez les lignes qui justifient la réponse.' : mode === 'DEFENSE' ?
             'Répondez avec vos mots. Archi vous donnera les notions à préciser et une réponse attendue.' :
-            'Comparez les stratégies à partir des scores, des appels entre services et des données partagées.'}</p>
+            'Examinez les atouts et les risques du découpage à partir du code, de la cohésion structurelle et du couplage.'}</p>
           {mode === 'DEFENSE' ? <button className="archi-start" onClick={() => void send('Commencer la soutenance', 0)}>Commencer la soutenance <ArrowRight size={16}/></button>
             : prompts.map(prompt => <button key={prompt} onClick={() => void send(prompt)}>{prompt}<ArrowRight size={15}/></button>)}
         </div>}

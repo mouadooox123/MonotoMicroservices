@@ -1,16 +1,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { CSSProperties, ReactNode } from 'react'
-import { Background, BaseEdge, Controls, getBezierPath, Handle, Position, ReactFlow, ReactFlowProvider, useReactFlow } from '@xyflow/react'
+import { Background, BaseEdge, Controls, getBezierPath, Handle, MarkerType, Position, ReactFlow, ReactFlowProvider, useReactFlow } from '@xyflow/react'
 import type { EdgeProps, Node as FlowNode, NodeProps } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { motion, useInView, useReducedMotion } from 'motion/react'
 import { ArrowRight, Boxes, Braces, Database, Layers3, Maximize, Minimize, RotateCcw, Route, TriangleAlert } from 'lucide-react'
 import CallFlows from './CallFlows'
+import RelationReader from './RelationReader'
+import { relationLabels } from './relation-model'
 import type { CodeGraph, CodeNode, Scenario, Kind } from './architecture'
 import { kindColor, kindLabel, serviceColor } from './architecture'
 import type { LayoutResult } from './workers/graph-layout'
 
 interface Props {
+  analysisId?: string
   graph: CodeGraph; scenario: Scenario | null; split: boolean; replay: number
   focus: string | null; focusTick: number; onSelect: (node: CodeNode) => void
   onMove: (id: string, group: string) => void; failed: string[]; extracted?: string[]
@@ -35,19 +38,20 @@ function ServiceCluster({ data }: NodeProps<FlowNode<{ label: ReactNode }>>) {
   return <>{data.label}</>
 }
 const nodeTypes = { code: TileNode, service: ServiceCluster }
-function NeonEdge({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, style }: EdgeProps) {
+function NeonEdge({ id, sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition, style, markerEnd }: EdgeProps) {
   const reduced = useReducedMotion()
   const [path] = getBezierPath({ sourceX, sourceY, targetX, targetY, sourcePosition, targetPosition })
-  return <><BaseEdge id={id} path={path} style={style} />
+  return <><BaseEdge id={id} path={path} style={style} markerEnd={markerEnd} />
     {!reduced && <circle r="3.5" fill="#baf8ff" className="edge-particle"><animateMotion dur="2.4s" repeatCount="indefinite" path={path} /></circle>}
   </>
 }
 const edgeTypes = { neon: NeonEdge }
 function Canvas(props: Props) {
-  const {graph, scenario, split, replay, focus, focusTick, onSelect, onMove, failed, extracted} = props
+  const {graph, scenario, split, replay, focus, focusTick, onSelect, onMove, failed, extracted, analysisId} = props
   const [collapsed, setCollapsed] = useState(!split || graph.nodes.length > 90)
   const [expanded, setExpanded] = useState<string | null>(null)
   const [showLinks, setShowLinks] = useState(false)
+  const [reading, setReading] = useState(false)
   const shell = useRef<HTMLDivElement>(null)
   const [narrow, setNarrow] = useState(false)
   const [fullscreen, setFullscreen] = useState(false)
@@ -107,7 +111,10 @@ function Canvas(props: Props) {
     if (!layout) return
     const timer = window.setTimeout(() => { void flow.fitView({ padding: 0.13, duration: reduced ? 0 : 540, maxZoom: fullscreen ? 1.4 : 1.12 }) }, 90)
     return () => clearTimeout(timer)
-  }, [layout, reduced, flow, clustered, fullscreen, take, replay])
+  }, [layout, reduced, flow, clustered, fullscreen, take, replay, reading])
+  useEffect(() => {
+    setReading(false)
+  }, [focusTick, replay])
   useEffect(() => {
     if (focus && byId.has(focus) && (!split || byId.get(focus)?.kind !== 'PACKAGE')) {
       setExpanded(byId.get(focus)!.packageName)
@@ -171,24 +178,32 @@ function Canvas(props: Props) {
       seen.add(key)
       const api = clustered && e.relation === 'CALL' && grouping[source] !== grouping[target]
       return [{ id: e.id, source, target, type: api ? 'neon' : undefined, className: api ? 'particle-edge' : '',
+        markerEnd: { type: MarkerType.ArrowClosed, color: api ? '#67e8f9' : '#b3a5d2' },
+        label: api ? undefined : relationLabels[e.relation].verb,
+        labelStyle: { fill: '#e6edff', fontSize: 11 }, labelBgStyle: { fill: '#112138', fillOpacity: 0.95 },
         style: { stroke: api ? '#67e8f9' : '#7767a0', opacity: api ? 1 : 0.55 } }]
     })
   }, [items, graph, byId, split, clustered, grouping, phase, focus, showLinks])
   return <div className={'graph-shell' + (split ? ' split-view' : '')} ref={shell}><div className="graph-header"><div><span className="graph-eyebrow">{split ? 'ARCHITECTURE CIBLE' : 'EXPLORATION DU MONOLITHE'}</span><h3>{split ? 'Répartition des services' : 'Vue par package'}</h3>
     <p>{split ? 'Chaque couleur représente un service. Sélectionnez une classe pour voir ses relations.' : 'Sélectionnez un package pour explorer son contenu.'}</p></div><div className="graph-summary"><Layers3 size={16} /> {split ? scenario?.services.length ?? 0 : packageCounts.size} {split ? 'services' : 'packages'}</div></div>
     <div className="graph-tools"><button onClick={() => {setCollapsed(!collapsed); setExpanded(null)}}>{collapsed ? 'Afficher tous les éléments' : split ? 'Résumer les services' : 'Regrouper par package'}</button>
-    <button className={showLinks ? 'tool-active' : ''} onClick={() => setShowLinks(!showLinks)}>{showLinks ? 'Masquer les relations' : 'Afficher les relations'}</button>
+    <button className={showLinks ? 'tool-active' : ''} onClick={() => { setShowLinks(!showLinks); setReading(false) }}>{showLinks ? 'Masquer les liens techniques' : 'Liens techniques'}</button>
     {collapsed && <select aria-label="Développer un package" value={expanded ?? ''} onChange={e => setExpanded(e.target.value)}><option value="">Vue groupée</option>
       {[...new Set(graph.nodes.map(n => n.packageName))].sort().map(p => <option key={p}>{p}</option>)}</select>}
-    {split && !extracted && <button className="icon-tool" onClick={() => setTake(value => value + 1)}><RotateCcw size={14}/> Rejouer</button>}
+    {split && !extracted && <button className="icon-tool" onClick={() => { setReading(false); setTake(value => value + 1) }}><RotateCcw size={14}/> Rejouer</button>}
     {document.fullscreenEnabled && <button className="icon-tool" onClick={() => void (fullscreen ? document.exitFullscreen() : shell.current?.requestFullscreen())?.catch(() => {})}>
       {fullscreen ? <Minimize size={14}/> : <Maximize size={14}/>}{fullscreen ? 'Quitter le plein écran' : 'Plein écran'}</button>}
     <span>{items.length} éléments visibles</span></div>
-    {split && !extracted && <ol className="split-chapters" aria-label="Progression de la séparation">
+    <div className="graph-reading-switch"><p>{reading ? 'Suivez le sens de la flèche, puis ouvrez la preuve.' : 'Pour présenter les relations au jury, suivez un lien à la fois.'}</p>
+      <button className={reading ? 'active' : ''} aria-pressed={reading} onClick={() => { setReading(!reading); setShowLinks(false) }}>
+        {reading ? <Layers3 size={16}/> : <Route size={16}/>} {reading ? 'Revenir au graphe' : 'Lire les relations'}</button></div>
+    {reading && <RelationReader graph={graph} scenario={scenario} split={split} focus={focus} extracted={extracted} analysisId={analysisId}
+      onLocate={node => { setReading(false); onSelect(node) }}/>}
+    {!reading && split && !extracted && <ol className="split-chapters" aria-label="Progression de la séparation">
       {['Monolithe', 'Répartition', 'Appels à adapter'].map((name, i) => <li key={name} aria-current={i === phase ? 'step' : undefined} className={i <= phase ? 'reached' : ''}>
         <b>0{i + 1}</b> {name}</li>)}
     </ol>}
-    <div className="graph-canvas" style={split && narrow && !fullscreen ? { height: Math.min(860, Math.max(440, groups.length * 68 + items.length * 20)) } : undefined}><ReactFlow nodes={nodes} edges={edges.filter(e => visibleIds.has(e.source) && visibleIds.has(e.target))}
+    <div className="graph-canvas" hidden={reading} style={split && narrow && !fullscreen ? { height: Math.min(860, Math.max(440, groups.length * 68 + items.length * 20)) } : undefined}><ReactFlow nodes={nodes} edges={edges.filter(e => visibleIds.has(e.source) && visibleIds.has(e.target))}
       nodeTypes={nodeTypes} edgeTypes={edgeTypes} minZoom={0.06} maxZoom={2} nodesConnectable={false} deleteKeyCode={null}
       onNodeClick={(_, n) => { const node = byId.get(n.id); if (node) { onSelect(node); if (collapsed && node.kind === 'PACKAGE') setExpanded(node.packageName) } }}
       onNodeDrag={(_, n) => setDrag({ id: n.id, ...n.position })}
@@ -197,7 +212,7 @@ function Canvas(props: Props) {
         const closest = eligible.sort(([,a],[,b]) => Math.hypot(n.position.x-a.x,n.position.y-a.y) - Math.hypot(n.position.x-b.x,n.position.y-b.y))[0]
         if (closest && closest[0] !== grouping[n.id]) onMove(n.id, closest[0])
       }}><Background color="#344158" gap={24} /><Controls showInteractive={false} /></ReactFlow></div>
-    {split && scenario && phase === 2 && <CallFlows graph={graph} scenario={scenario} extracted={extracted} onSelect={onSelect}/>}
+    {!reading && split && scenario && phase === 2 && <CallFlows graph={graph} scenario={scenario} extracted={extracted} onSelect={onSelect}/>}
     <div className="legend">{split
       ? scenario?.services.map(service => <span key={service.id}><i style={{ background: serviceColor(service.id) }} />{service.name}</span>)
       : (Object.keys(kindLabel) as Kind[]).map(k => <span key={k}><i style={{ background: kindColor[k] }} />{kindLabel[k]}</span>)}
